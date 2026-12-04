@@ -8,6 +8,12 @@ assert.deepEqual(identify(parseBlocks("0\t1\tA\n0\t2\tA\n0\t3\tB")),
                  {topology_code:"CT1-(2A.B)", skeleton_code:"CT1-(3X)"});
 assert.throws(()=>identify(parseBlocks("0,1,A\n1,0,B")), /重复/);
 assert.throws(()=>identify(parseBlocks("0,1,A\n2,3,B")), /树/);
+const blocks=[{segment:"A",length:0.35,ends:["J"]},{segment:"B",length:0.65,ends:["J"]}];
+for (const data of [blocks,{blocks},{components:[{blocks}]},{system:{components:[{blocks}]}}]) {
+  assert.deepEqual(identify(parseBlocks(JSON.stringify(data))),
+                   {topology_code:"CT1-AB", skeleton_code:"CT1-XX"});
+}
+assert.throws(()=>parseBlocks(JSON.stringify({components:[{blocks},{blocks}]})), /一次识别一个/);
 
 if (process.argv[2]) {
   const input = readFileSync(process.argv[2],"ascii").trim().split(/\r?\n/);

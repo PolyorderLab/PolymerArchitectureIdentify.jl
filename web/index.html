@@ -18,7 +18,7 @@
     <h1>PAI 在线拓扑识别</h1>
     <form id="recognize">
       <label for="blocks">嵌段连接表</label>
-      <p id="format">每行填两个端点和一个组分，例如 <code>left,junction,A</code>。支持逗号、制表符、空格和 <code>nodes/edges</code> JSON。最多 128 个嵌段，计算在浏览器完成。</p>
+      <p id="format">可粘贴单组分 Polyorder <code>config.json</code>、Polymer.jl 的分子对象或 <code>blocks</code> 数组，也可输入 <code>nodes/edges</code> JSON，或每行填两个端点和一个组分，例如 <code>left,junction,A</code>。最多 128 个嵌段，计算在浏览器完成。</p>
       <textarea id="blocks" rows="9" maxlength="65536" spellcheck="false" aria-describedby="format" required></textarea>
       <button type="submit">识别 CT1</button>
       <label for="examples">填入示例</label>
@@ -26,6 +26,7 @@
         <option value="">选择结构</option>
         <option value="linear">线形 AB</option>
         <option value="star">星形 AAB</option>
+        <option value="polymer">Polymer.jl JSON</option>
         <option value="branched">递归支化 9 嵌段</option>
       </select>
     </form>

@@ -5,6 +5,10 @@ const input = get("blocks"), results = get("results"), status = get("status");
 const examples = {
   linear: "u,v,species\nleft,junction,A\njunction,right,B",
   star: "center,tip1,A\ncenter,tip2,A\ncenter,tip3,B",
+  polymer: JSON.stringify({blocks:[
+    {label:"b1",segment:"A",length:0.35,ends:["J"]},
+    {label:"b2",segment:"B",length:0.65,ends:["J"]}
+  ]},null,2),
   branched: "left,center,A\ncenter,right,B\ncenter,side,B\nleft,l1,A\nleft,l2,A\nright,r1,A\nright,r2,B\nside,s1,A\nside,s2,A"
 };
 function reset() {

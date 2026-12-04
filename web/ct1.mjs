@@ -1,15 +1,49 @@
 const MAX_BLOCKS = 128;
 const SWAP = { A: "B", B: "A" };
 
+function fromPolymer(data) {
+  const components = data.system?.components ?? data.components;
+  if (components !== undefined && (!Array.isArray(components) || components.length !== 1)) {
+    throw new Error("PAI 一次识别一个分子。请粘贴 components 中要识别的那一个分子对象。");
+  }
+  const molecule = components === undefined ? data : components[0];
+  const blocks = Array.isArray(molecule) ? molecule : molecule?.blocks;
+  if (!Array.isArray(blocks) || !blocks.length) {
+    throw new Error("请输入 nodes/edges、分子的 blocks，或含一个分子组分的 Polyorder config.json。");
+  }
+  if (blocks.length > MAX_BLOCKS) throw new Error(`请输入 1–${MAX_BLOCKS} 个嵌段。`);
+  const junctions = new Map(), nodes = [];
+  function newNode() {
+    nodes.push(nodes.length);
+    return nodes.at(-1);
+  }
+  const edges = blocks.map((block, i) => {
+    if (!Array.isArray(block?.ends) || block.ends.length > 2 ||
+        block.ends.some(name => typeof name !== "string" || !name.trim())) {
+      throw new Error(`第 ${i+1} 个嵌段的 ends 应为含零至两个连接点名称的数组。`);
+    }
+    const ends = block.ends.map(name => {
+      if (!junctions.has(name)) junctions.set(name,newNode());
+      return junctions.get(name);
+    });
+    while (ends.length < 2) ends.push(newNode());
+    return [...ends,block.segment];
+  });
+  return {nodes,edges};
+}
+
 export function parseBlocks(input) {
   const text = input.trim();
   if (!text) throw new Error("请输入嵌段连接表。");
-  if (text.startsWith("{")) {
+  if (text.startsWith("{") || text.startsWith("[")) {
     const data = JSON.parse(text);
-    if (!Array.isArray(data.nodes) || !Array.isArray(data.edges)) {
-      throw new Error("JSON 必须包含 nodes 和 edges 数组。");
+    if ("nodes" in data || "edges" in data) {
+      if (!Array.isArray(data.nodes) || !Array.isArray(data.edges)) {
+        throw new Error("连接表 JSON 必须同时包含 nodes 和 edges 数组。");
+      }
+      return data;
     }
-    return data;
+    return fromPolymer(data);
   }
   const edges = [];
   for (const [index, line] of text.split(/\r?\n/).entries()) {

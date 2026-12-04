@@ -69,6 +69,8 @@ To use PAI from another Julia project, develop the local checkout with `Pkg.deve
 
 The repository includes the browser recognizer under [web/](web/). On the lab site, open **Software → PAI → Online recognition**. Paste one block per row as `u,v,species`, or paste a JSON object with `nodes` and `edges`. The browser calculates the two CT1 codes locally. Its result links open exact matches in the topology atlas.
 
+The browser also accepts Polymer.jl `blocks` records using `segment` and `ends`, a single component object, or a Polyorder `config.json` with one entry at `system.components`. Identical names in `ends` denote the same junction. An unlisted endpoint is a distinct free end. For a blend or a multi-component system, paste the component you want to identify.
+
 ## Where CT1 comes from
 
 CT1 takes its main-spine idea from the [caterpillar tree](https://www.sciencedirect.com/science/article/pii/0012365X73900678), whose non-leaf vertices form a path. PAI applies that idea to block graphs by following uninterrupted block sequences between junctions and extending the notation to recursive side arms. A side arm can itself branch, so the same grammar also encodes trees outside the caterpillar class. CT1 is PAI's notation.
