@@ -1,0 +1,5 @@
+{
+  "id": "linear-ab",
+  "nodes": ["left", "junction", "right"],
+  "edges": [["left", "junction", "A"], ["junction", "right", "B"]]
+}

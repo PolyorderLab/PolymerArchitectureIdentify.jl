@@ -1,0 +1,14 @@
+{
+  "id": "branched-ab",
+  "blocks": [
+    {"ends": ["left", "center"], "segment": "A"},
+    {"ends": ["center", "right"], "segment": "B"},
+    {"ends": ["center", "side"], "segment": "B"},
+    {"ends": ["left"], "segment": "A"},
+    {"ends": ["left"], "segment": "A"},
+    {"ends": ["right"], "segment": "A"},
+    {"ends": ["right"], "segment": "B"},
+    {"ends": ["side"], "segment": "A"},
+    {"ends": ["side"], "segment": "A"}
+  ]
+}
