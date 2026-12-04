@@ -1,5 +1,5 @@
-import { identifyWithTrace, parseBlocks } from "./ct1.mjs?view=1";
-import { renderTopology } from "./topology-view.mjs";
+import { identifyWithTrace, parseBlocks } from "./ct1.mjs?view=2";
+import { renderTopology } from "./topology-view.mjs?view=2";
 
 const get = id => document.getElementById(id);
 const input = get("blocks"), results = get("results"), status = get("status");
@@ -58,6 +58,11 @@ get("recognize").addEventListener("submit", event => {
   reset();
   try {
     model=identifyWithTrace(parseBlocks(input.value));
+    const fraction=model.fractions;
+    const fmt=n=>String(Number(n.toPrecision(10)));
+    get("fraction-summary").textContent=fraction
+      ? `嵌段分数通过校验 · A = ${fmt(fraction.A)}，B = ${fmt(fraction.B)}，合计 ${fmt(fraction.total)}。`
+      : "未提供嵌段分数，已完成拓扑识别。";
     for (const [id,code] of [["topology",model.colored.code], ["skeleton",model.skeleton.code]]) {
       const link = get(id);
       link.textContent = code;

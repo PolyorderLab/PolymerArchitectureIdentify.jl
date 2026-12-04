@@ -20,7 +20,7 @@ globalThis.document = {
 const original=element;
 document.createElementNS=(_,tag)=>{
   const el=original(tag);
-  el.classList.remove=el.classList.delete.bind(el.classList);
+  el.classList.remove=(...names)=>names.forEach(name=>el.classList.delete(name));
   return el;
 };
 const model=identifyWithTrace(parseBlocks("c,a,B\nc,b,B\nc,d,B"));
@@ -36,6 +36,16 @@ letter.events.click();
 assert.equal(letter.attrs["aria-pressed"],"true");
 assert.ok(edges.every(e=>e.classList.has("highlight")));
 assert.match(status.textContent,/3/);
+for (const edge of edges) {
+  edge.events.click();
+  assert.equal(letter.attrs["aria-pressed"],"true");
+  assert.ok(edge.classList.has("highlight"));
+  assert.equal(edges.filter(e=>e.classList.has("highlight")).length,1);
+}
+edges[1].events.keydown({key:"Enter",preventDefault(){}});
+assert.equal(edges[1].attrs["aria-pressed"],"true");
+letter.events.click();
+assert.ok(edges.every(e=>e.classList.has("highlight")));
 reset();
 assert.ok(edges.every(e=>!e.classList.has("highlight")));
 const linear=identifyWithTrace(parseBlocks("a,b,A\nb,c,B"));

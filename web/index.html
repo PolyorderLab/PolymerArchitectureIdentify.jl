@@ -13,6 +13,9 @@
     #topology-graph{overflow:auto;background:#f7fafc;border-radius:8px;padding:.35rem}
     #topology-graph svg{display:block;margin:auto;height:auto;max-height:55vh;min-width:260px}
     .topology-edge line{stroke-linecap:round}.block-edge{stroke-width:4}
+    .topology-edge{cursor:pointer}.edge-hit{stroke:transparent;stroke-width:18;pointer-events:stroke}
+    .topology-edge:focus-visible .edge-hit{stroke:#4765a643}
+    .topology-node,.spine-center{pointer-events:none}
     .species-A{stroke:#023eff}.species-B{stroke:#ff7c00}
     .spine-band{stroke:#c9d8f1;stroke-width:13}
     .spine-center{fill:#c9d8f1}
@@ -31,7 +34,7 @@
     <h1>PAI 在线拓扑识别</h1>
     <form id="recognize">
       <label for="blocks">嵌段连接表</label>
-      <p id="format">可粘贴 TAPD 样本的 <code>.yml</code> 全文、Polyorder 配置 JSON 或嵌段连接表。最多 128 个嵌段，计算在浏览器完成。MAT 文件请使用同名 <code>.yml</code> 配置。</p>
+      <p id="format">可粘贴 TAPD 样本的 <code>.yml</code> 全文、Polyorder 配置 JSON 或嵌段连接表。提供分数时，每个嵌段都要填写，合计应为 1。连接表可在第 4 列填写分数。最多 128 个嵌段，计算在浏览器完成。MAT 文件请使用同名 <code>.yml</code> 配置。</p>
       <textarea id="blocks" rows="9" maxlength="65536" spellcheck="false" aria-describedby="format" required></textarea>
       <button type="submit">识别 CT1</button>
       <label for="file">打开配置文件</label>
@@ -55,9 +58,11 @@
         <dd><a id="skeleton"></a></dd>
       </dl>
       <p>结果链接按完整编号匹配。图鉴覆盖 2–10 嵌段，未收录的编号在图鉴中会显示无结果。</p>
+      <p id="fraction-summary"></p>
       <h3>编号与拓扑</h3>
       <label for="view-mode">图示编号</label>
       <select id="view-mode"><option value="colored">有色 CT1</option><option value="skeleton">无色 CT1</option></select>
+      <p>点击编号或图中的嵌段，可双向高亮。</p>
       <p class="interactive-code" id="code-parts" aria-label="点击编号片段以高亮嵌段"></p>
       <p><span class="legend-a">蓝色 A</span> · <span class="legend-b">橙色 B</span> · 浅色底线为当前编号的主链</p>
       <p id="swap-note" hidden>有色编号采用了整图 A/B 互换。图中保留输入配色。</p>
@@ -65,6 +70,6 @@
       <p id="active-segment" aria-live="polite"></p>
     </section>
   </main>
-  <script type="module" src="./recognize.mjs?view=1"></script>
+  <script type="module" src="./recognize.mjs?view=2"></script>
 </body>
 </html>

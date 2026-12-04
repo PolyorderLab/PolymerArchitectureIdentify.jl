@@ -24,10 +24,19 @@ const yaml=`system:
             - "N1"
             - "N2"
         - segment: "B"
+          length: 0.65
           ends: ["N2", "N3"]
       type: "OTD"
 `;
 assert.deepEqual(identify(parseBlocks(yaml)), {topology_code:"CT1-AB", skeleton_code:"CT1-XX"});
+assert.deepEqual(identifyWithTrace(parseBlocks(yaml)).fractions,{A:.35,B:.65,total:1});
+assert.deepEqual(identifyWithTrace(parseBlocks("u,v,species,fraction\n1,2,A,0.3\n2,3,B,0.7")).fractions,
+                 {A:.3,B:.7,total:1});
+assert.equal(identifyWithTrace(parseBlocks("1,2,A\n2,3,B")).fractions,null);
+for (const invalid of ["1,2,A,0.3\n2,3,B,0.6","1,2,A,0.3\n2,3,B","1,2,A,-0.1\n2,3,B,1",
+                       "1,2,A,NaN\n2,3,B,1","1,2,A,\n2,3,B,1"]) {
+  assert.throws(()=>identify(parseBlocks(invalid)), /分数/);
+}
 assert.throws(()=>parseBlocks(yaml+'    - type: "OTD"\n'), /一次识别一个/);
 
 function checkTrace(record, expected) {

@@ -69,7 +69,9 @@ To use PAI from another Julia project, develop the local checkout with `Pkg.deve
 
 The repository includes the browser recognizer under [web/](web/). On the lab site, open **Software → PAI → Online recognition**. Paste one block per row as `u,v,species`, or paste a JSON object with `nodes` and `edges`. The browser calculates the two CT1 codes locally. Its result links open exact matches in the topology atlas.
 
-The result includes an interactive diagram of the submitted graph, including graphs outside the atlas. A pale band marks the spine chosen for the selected CT1 mode. Click a code character, repetition count, or opening parenthesis to highlight the corresponding original blocks. The drawing retains the input A/B colors when the canonical code uses the global A/B swap.
+The result includes an interactive diagram of the submitted graph, including graphs outside the atlas. A pale band marks the spine chosen for the selected CT1 mode. Click a code character, repetition count, or opening parenthesis to highlight the corresponding original blocks. Click an edge to find its letter. Equivalent arms such as the two arms in `2A` share one letter. The drawing retains the input A/B colors when the canonical code uses the global A/B swap.
+
+For fraction validation, supply `length` or `fraction` on every Polymer block, or a fourth column in a connection table (including JSON edges). Each value must be finite and in (0, 1], and their sum must equal 1 within an absolute tolerance of 0.000001. The browser reports totals for A and B. A table with all fractions omitted is accepted for connectivity recognition and marked as lacking fractions.
 
 The browser also accepts Polymer.jl `blocks` records using `segment` and `ends`, a single component object, or a Polyorder `config.json` with one entry at `system.components`. Identical names in `ends` denote the same junction. An unlisted endpoint is a distinct free end. For a blend or a multi-component system, paste the component you want to identify.
 

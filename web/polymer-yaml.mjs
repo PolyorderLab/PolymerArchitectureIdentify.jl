@@ -59,6 +59,7 @@ export function parsePolymerYaml(text) {
     if (!field) continue;
     endIndent=undefined;
     if (field[1]==="segment") block.segment=scalar(field[2]);
+    if (field[1]==="length" || field[1]==="fraction") block[field[1]]=field[2].trim();
     if (field[1]==="ends") {
       const value=field[2].trim();
       block.ends=value ? endList(value) : [];

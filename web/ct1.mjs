@@ -1,7 +1,8 @@
-import {parsePolymerYaml} from "./polymer-yaml.mjs";
+import {parsePolymerYaml} from "./polymer-yaml.mjs?view=2";
 
 const MAX_BLOCKS = 128;
 const SWAP = { A: "B", B: "A" };
+const FRACTION_TOLERANCE = 1e-6;
 
 function fromPolymer(data) {
   const components = data.system?.components ?? data.components;
@@ -29,7 +30,11 @@ function fromPolymer(data) {
       return junctions.get(name);
     });
     while (ends.length < 2) ends.push(newNode());
-    return [...ends,block.segment];
+    const edge=[...ends,block.segment];
+    const measures=["length","fraction"].filter(key=>Object.hasOwn(block,key));
+    if (measures.length>1) throw new Error(`第 ${i+1} 个嵌段请只提供一种分数字段。`);
+    if (measures.length) edge.push(block[measures[0]]);
+    return edge;
   });
   return {nodes,edges};
 }
@@ -53,9 +58,13 @@ export function parseBlocks(input) {
   const edges = [];
   for (const [index, line] of text.split(/\r?\n/).entries()) {
     if (!line.trim() || line.trimStart().startsWith("#")) continue;
-    const fields = line.trim().split(/[,\t ]+/);
-    if (!edges.length && fields.join(",").toLowerCase() === "u,v,species") continue;
-    if (fields.length !== 3) throw new Error(`第 ${index + 1} 行应为 u, v, A 或 u, v, B。`);
+    const trimmed=line.trim();
+    const fields = trimmed.includes(",") ? trimmed.split(",").map(s=>s.trim())
+                                          : trimmed.split(/\s+/);
+    if (!edges.length && /^u,v,species(?:,(?:fraction|length))?$/i.test(fields.join(","))) continue;
+    if (fields.length < 3 || fields.length > 4 || !fields[0] || !fields[1]) {
+      throw new Error(`第 ${index + 1} 行应为 u, v, 组分，或再附一个嵌段分数。`);
+    }
     edges.push(fields);
   }
   return { nodes: [...new Set(edges.flatMap(([u,v]) => [u,v]))], edges };
@@ -86,6 +95,27 @@ function graphOf({nodes, edges}) {
   }
   if (seen.size !== graph.size) throw new Error("连接表含有彼此不连通的结构。");
   return graph;
+}
+
+export function validateFractions(edges) {
+  if (!edges.some(edge=>edge.length===4)) return null;
+  const bySpecies={A:0,B:0};
+  for (const [i,edge] of edges.entries()) {
+    if (edge.length!==4) throw new Error(`第 ${i+1} 个嵌段缺少分数。请为每个嵌段提供分数。`);
+    const raw=edge[3];
+    const value=typeof raw==="number" ? raw
+      : typeof raw==="string" && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw.trim())
+        ? Number(raw) : NaN;
+    if (!Number.isFinite(value) || value<=0 || value>1) {
+      throw new Error(`第 ${i+1} 个嵌段的分数必须是大于 0 且不超过 1 的有限数值。`);
+    }
+    bySpecies[edge[2]]+=value;
+  }
+  const total=bySpecies.A+bySpecies.B;
+  if (Math.abs(total-1)>FRACTION_TOLERANCE) {
+    throw new Error(`嵌段分数之和为 ${Number(total.toPrecision(12))}，应为 1（允许误差 0.000001）。`);
+  }
+  return {total,...bySpecies};
 }
 
 function encode(graph, colored, detail = false) {
@@ -196,10 +226,12 @@ function encode(graph, colored, detail = false) {
 
 export function identify(record) {
   const graph = graphOf(record);
+  validateFractions(record.edges);
   return { topology_code: encode(graph,true), skeleton_code: encode(graph,false) };
 }
 
 export function identifyWithTrace(record) {
   const graph=graphOf(record);
-  return {graph, colored:encode(graph,true,true), skeleton:encode(graph,false,true)};
+  const fractions=validateFractions(record.edges);
+  return {graph, fractions, colored:encode(graph,true,true), skeleton:encode(graph,false,true)};
 }
