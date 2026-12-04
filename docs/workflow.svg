@@ -1,9 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 566" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 567" role="img" aria-labelledby="title desc">
   <title id="title">PAI: exact CT1 topology identification</title>
   <desc id="desc">Five identification stages and a nine-block example. Blue edges are A, orange edges are B. The highlighted spine visits three junctions with arm groups (2A), (B(2A)) and (A.B), yielding CT1-(2A)A(B(2A))B(A.B).</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0 0 L10 5 L0 10 Z" fill="#53647b"/>
+    </marker>
+    <marker id="a-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#1746bc"/>
+    </marker>
+    <marker id="b-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#aa4b00"/>
+    </marker>
+    <marker id="pair-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#6b459d"/>
     </marker>
     <style>
       text{font-family:Arial,sans-serif;fill:#172942}
@@ -17,7 +26,7 @@
       .name-code{font:700 23px monospace}
     </style>
   </defs>
-  <rect width="1160" height="566" fill="#fff"/>
+  <rect width="1160" height="567" fill="#fff"/>
   <text x="22" y="35" class="title">PAI · Exact CT1 topology identification</text>
   <g class="box">
     <rect x="22" y="62" width="199" height="181" rx="8" fill="#eef4ff" stroke="#82a5e0"/>
@@ -25,8 +34,7 @@
     <rect x="480" y="62" width="199" height="181" rx="8" fill="#eff8ef" stroke="#77a87d"/>
     <rect x="709" y="62" width="199" height="181" rx="8" fill="#fff4e7" stroke="#d5a463"/>
     <rect x="938" y="62" width="199" height="181" rx="8" fill="#f4effb" stroke="#a592c6"/>
-    <rect x="22" y="273" width="523" height="269" rx="8" fill="#f8fbff" stroke="#a8bfdc"/>
-    <rect x="566" y="273" width="571" height="269" rx="8" fill="#fffaf3" stroke="#d7bfa1"/>
+    <rect x="22" y="273" width="1115" height="273" rx="8" fill="#f8fbff" stroke="#a8bfdc"/>
   </g>
   <g class="line" marker-end="url(#arrow)">
     <path d="M221 151H248"/><path d="M450 151H477"/><path d="M679 151H706"/><path d="M908 151H935"/>
@@ -36,7 +44,7 @@
     <text x="34" y="89">Block connection table</text><text x="263" y="89">Validate the tree</text>
     <text x="492" y="89">Select candidate spines</text><text x="721" y="89">Encode side arms</text>
     <text x="950" y="89">Choose canonical CT1</text>
-    <text x="38" y="302">Read CT1 from a nine-block tree</text><text x="584" y="302">Build and compare the complete name</text>
+    <text x="38" y="300">CT1 naming · nine-block example</text>
   </g>
   <g class="line">
     <path d="M45 117H198 M45 145H198 M45 173H198 M100 114V173 M145 114V173"/>
@@ -66,34 +74,39 @@
     <text x="721" y="225">Nest at branch points</text>
     <text x="950" y="201">Include global A/B swap</text><text x="950" y="221">Take lexicographic minimum</text>
   </g>
+  <g class="name-code" text-anchor="middle">
+    <text x="112" y="337">CT1-</text>
+    <text x="226" y="337" class="a-text">(2A)</text>
+    <text x="388" y="337" class="a-text">A</text>
+    <text x="550" y="337" class="b-text">(B(2A))</text>
+    <text x="716" y="337" class="b-text">B</text>
+    <text x="882" y="337" fill="#6b459d">(A.B)</text>
+  </g>
   <g fill="none" stroke-linecap="round">
-    <path d="M130 389H437" stroke="#d8e6fa" stroke-width="18"/>
-    <path class="a" d="M130 389H282 M130 389L75 351 M130 389L75 428 M282 462L236 492 M282 462L328 492 M437 389L491 351" stroke-width="4"/>
-    <path class="b" d="M282 389H437 M282 389V462 M437 389L491 428" stroke-width="4"/>
+    <path d="M226 449H882" stroke="#d8e6fa" stroke-width="17"/>
+    <path class="a" d="M226 449H550 M226 449L168 376 M226 449L284 376 M550 403L511 376 M550 403L589 376 M882 449L824 376" stroke-width="4"/>
+    <path class="b" d="M550 449H882 M550 449V403 M882 449L940 376" stroke-width="4"/>
+  </g>
+  <g fill="none" stroke-width="2">
+    <path d="M226 345V353H199V414 M226 353H253V414 M388 345V447" stroke="#1746bc" marker-end="url(#a-arrow)"/>
+    <path d="M550 345 L613 352 V426 H553 M716 345V447" stroke="#aa4b00" marker-end="url(#b-arrow)"/>
+    <path d="M882 345V353H855V414 M882 353H909V414" stroke="#6b459d" marker-end="url(#pair-arrow)"/>
   </g>
   <g fill="#fff" stroke="#33475f" stroke-width="1.6">
-    <circle cx="130" cy="389" r="6"/><circle cx="282" cy="389" r="6"/><circle cx="437" cy="389" r="6"/>
-    <circle cx="282" cy="462" r="5"/>
-    <circle cx="75" cy="351" r="4"/><circle cx="75" cy="428" r="4"/>
-    <circle cx="491" cy="351" r="4"/><circle cx="491" cy="428" r="4"/>
-    <circle cx="236" cy="492" r="4"/><circle cx="328" cy="492" r="4"/>
+    <circle cx="226" cy="449" r="6"/><circle cx="550" cy="449" r="6"/><circle cx="882" cy="449" r="6"/>
+    <circle cx="550" cy="403" r="5"/>
+    <circle cx="168" cy="376" r="4"/><circle cx="284" cy="376" r="4"/>
+    <circle cx="511" cy="376" r="4"/><circle cx="589" cy="376" r="4"/>
+    <circle cx="824" cy="376" r="4"/><circle cx="940" cy="376" r="4"/>
   </g>
-  <g class="tag" text-anchor="middle">
-    <text x="130" y="365" class="a-text">(2A)</text>
-    <text x="282" y="365" class="b-text">(B(2A))</text>
-    <text x="437" y="365" fill="#606092">(A.B)</text>
-    <text x="206" y="411" class="a-text">A</text>
-    <text x="359" y="411" class="b-text">B</text>
+  <g stroke-linecap="round" stroke-width="4">
+    <path d="M59 485H78" class="a"/>
+    <path d="M146 485H165" class="b"/>
+    <path d="M239 485H259" stroke="#b2cbed" stroke-width="7"/>
   </g>
   <g class="caption">
-    <text x="40" y="520"><tspan class="a-text">A block</tspan><tspan dx="20" class="b-text">B block</tspan><tspan dx="20" class="x-text">Highlighted path = main spine</tspan></text>
-    <text x="586" y="329">Colored code</text>
-    <text x="586" y="387"><tspan class="a-text" font-weight="700">(2A)</tspan><tspan dx="8">Two separate A arms</tspan></text>
-    <text x="586" y="410"><tspan class="b-text" font-weight="700">B(2A)</tspan><tspan dx="8">One B block followed by two A arms</tspan></text>
-    <text x="586" y="433"><tspan fill="#606092" font-weight="700">(A.B)</tspan><tspan dx="8">The dot separates an A arm and a B arm</tspan></text>
-    <text x="586" y="468">Replace every block with X and canonicalize again</text>
-    <text x="586" y="520">Match the complete colored or uncolored CT1 string.</text>
+    <text x="85" y="490">A block</text><text x="172" y="490">B block</text><text x="269" y="490">Main spine</text>
+    <text x="55" y="522">Uncolored</text>
+    <text x="129" y="522" class="code x-text">CT1-(2X)X(X(2X))X(2X)</text>
   </g>
-  <text x="586" y="359" class="name-code"><tspan>CT1-</tspan><tspan class="a-text">(2A)A</tspan><tspan class="b-text">(B(2A))B</tspan><tspan fill="#606092">(A.B)</tspan></text>
-  <text x="586" y="495" class="name-code x-text">CT1-(2X)X(X(2X))X(2X)</text>
 </svg>

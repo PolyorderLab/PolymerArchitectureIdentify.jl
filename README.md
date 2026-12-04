@@ -92,6 +92,13 @@ Equality of complete CT1 strings is the identification rule. The uncolored mode 
 
 In the last example, the main chain passes through three junctions. Its two connecting blocks are A and B. The middle junction has a B arm that splits into two A arms. Compare `(2A)` (two separate A arms) with `(AA)` (a single arm with two consecutive A blocks).
 
+### References for the notation
+
+- Frank Harary and Allen J. Schwenk (1973), “The Number of Caterpillars,” *Discrete Mathematics* 6, 359–365. The caterpillar spine motivates CT1's decomposition into a main chain and side arms. [Article](https://www.sciencedirect.com/science/article/pii/0012365X73900678)
+- Anna Lindeberg (2024), “Isomorphism Testing of Rooted Trees in Linear Time.” This gives background on the Aho–Hopcroft–Ullman approach to rooted-tree isomorphism, including the treatment of unordered branches. [arXiv:2401.07636](https://arxiv.org/abs/2401.07636)
+
+PAI defines the CT1 grammar, the choice among spines with the most junctions, the recursive side-arm notation, and the global A/B exchange convention.
+
 ## Verification
 
 ```sh
