@@ -10,6 +10,19 @@
     a{color:#087870}textarea{display:block;width:100%;box-sizing:border-box;padding:.75rem;font:1rem monospace}
     button,select{font:inherit;padding:.4rem .65rem;margin:.5rem .5rem .5rem 0}
     dt{font-weight:600}dd{margin:0 0 .8rem;overflow-wrap:anywhere}#status{color:#962c2c}
+    #topology-graph{overflow:auto;background:#f7fafc;border-radius:8px;padding:.35rem}
+    #topology-graph svg{display:block;margin:auto;height:auto;max-height:55vh;min-width:260px}
+    .topology-edge line{stroke-linecap:round}.block-edge{stroke-width:4}
+    .species-A{stroke:#023eff}.species-B{stroke:#ff7c00}
+    .spine-band{stroke:#c9d8f1;stroke-width:13}
+    .spine-center{fill:#c9d8f1}
+    .topology-node{fill:white;stroke:#34455b;stroke-width:1.6}
+    .topology-edge.dim{opacity:.2}.topology-edge.highlight .block-edge{stroke-width:8}
+    .interactive-code{font:600 1.05rem/2 monospace;overflow-wrap:anywhere}
+    .interactive-code button{font:inherit;background:#eef3fb;color:#172d4d;border:1px solid #d2deef;border-radius:4px;padding:0 .15em;margin:0 .03em;cursor:pointer}
+    .interactive-code button[aria-pressed=true]{background:#1c4482;color:#fff}
+    .legend-a{color:#1746bc}.legend-b{color:#aa4b00}
+    #active-segment{font-size:.9rem;color:#34455b}
   </style>
 </head>
 <body>
@@ -42,8 +55,16 @@
         <dd><a id="skeleton"></a></dd>
       </dl>
       <p>结果链接按完整编号匹配。图鉴覆盖 2–10 嵌段，未收录的编号在图鉴中会显示无结果。</p>
+      <h3>编号与拓扑</h3>
+      <label for="view-mode">图示编号</label>
+      <select id="view-mode"><option value="colored">有色 CT1</option><option value="skeleton">无色 CT1</option></select>
+      <p class="interactive-code" id="code-parts" aria-label="点击编号片段以高亮嵌段"></p>
+      <p><span class="legend-a">蓝色 A</span> · <span class="legend-b">橙色 B</span> · 浅色底线为当前编号的主链</p>
+      <p id="swap-note" hidden>有色编号采用了整图 A/B 互换。图中保留输入配色。</p>
+      <div id="topology-graph"></div>
+      <p id="active-segment" aria-live="polite"></p>
     </section>
   </main>
-  <script type="module" src="./recognize.mjs"></script>
+  <script type="module" src="./recognize.mjs?view=1"></script>
 </body>
 </html>

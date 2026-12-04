@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {identify, parseBlocks} from "./ct1.mjs";
+import {identify, identifyWithTrace, parseBlocks} from "./ct1.mjs";
 
 assert.deepEqual(identify(parseBlocks("u,v,species\n0,1,A\n1,2,B")),
                  {topology_code:"CT1-AB", skeleton_code:"CT1-XX"});
@@ -30,6 +30,36 @@ const yaml=`system:
 assert.deepEqual(identify(parseBlocks(yaml)), {topology_code:"CT1-AB", skeleton_code:"CT1-XX"});
 assert.throws(()=>parseBlocks(yaml+'    - type: "OTD"\n'), /一次识别一个/);
 
+function checkTrace(record, expected) {
+  const {graph,colored,skeleton}=identifyWithTrace(record);
+  for (const [trace,code] of [[colored,expected.topology_code],[skeleton,expected.skeleton_code]]) {
+    assert.equal(trace.code,code);
+    assert.equal("CT1-"+trace.tokens.map(token=>token.text).join(""),code);
+    const visited=new Map();
+    for (const token of trace.tokens) {
+      if (!/^[ABX]$/.test(token.text)) continue;
+      for (const [u,v] of token.edges) {
+        const label=graph.get(u).get(v);
+        assert.ok(label);
+        assert.equal(token.text,trace===skeleton?"X":trace.swap?(label==="A"?"B":"A"):label);
+        if (!visited.has(u)) visited.set(u,new Set());
+        if (!visited.has(v)) visited.set(v,new Set());
+        assert.equal(visited.get(u).has(v),false);
+        visited.get(u).add(v); visited.get(v).add(u);
+      }
+    }
+    assert.equal([...visited.values()].reduce((sum,v)=>sum+v.size,0),2*record.edges.length);
+    assert.ok(trace.spine.slice(1).every((v,i)=>graph.get(trace.spine[i]).has(v)));
+  }
+}
+
+const branches=parseBlocks("0,1,B\n0,2,B\n0,3,B");
+const starTrace=identifyWithTrace(branches).colored;
+assert.equal(starTrace.swap,true);
+assert.equal(starTrace.tokens.find(t=>t.text==="3").edges.length,3);
+assert.equal(starTrace.tokens.find(t=>t.text==="A").edges.length,3);
+checkTrace(branches,{topology_code:"CT1-(3A)",skeleton_code:"CT1-(3X)"});
+
 if (process.argv[2]) {
   const input = readFileSync(process.argv[2],"ascii").trim().split(/\r?\n/);
   for (const line of input) {
@@ -41,8 +71,9 @@ if (process.argv[2]) {
     const nodes=Array.from({length:Number(n)},(_,i)=>i+1);
     const expected={topology_code,skeleton_code};
     assert.deepEqual(identify({nodes,edges}),expected,key);
+    checkTrace({nodes,edges},expected);
     const swapped=edges.map(([u,v,c])=>[Number(n)+1-v,Number(n)+1-u,c==="A"?"B":"A"]).reverse();
     assert.deepEqual(identify({nodes:[...nodes].reverse(),edges:swapped}),expected,key);
   }
-  console.log(`${input.length} atlas records and their permuted A/B-swapped forms passed`);
+  console.log(`${input.length} atlas records, edge traces and their permuted A/B-swapped forms passed`);
 }

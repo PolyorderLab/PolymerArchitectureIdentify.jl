@@ -1,7 +1,18 @@
-import { identify, parseBlocks } from "./ct1.mjs";
+import { identifyWithTrace, parseBlocks } from "./ct1.mjs?view=1";
+import { renderTopology } from "./topology-view.mjs";
 
 const get = id => document.getElementById(id);
 const input = get("blocks"), results = get("results"), status = get("status");
+const mode=get("view-mode");
+let model;
+
+function showTopology() {
+  if (!model) return;
+  const trace=model[mode.value];
+  get("swap-note").hidden=!trace.swap;
+  renderTopology(get("topology-graph"),get("code-parts"),trace,model.graph,get("active-segment"));
+}
+mode.addEventListener("change",showTopology);
 const examples = {
   linear: [["N1","N2","A",0.35],["N2","N3","B",0.65]],
   star: [["N1","N2","A",0.25],["N1","N3","A",0.25],["N1","N4","B",0.5]],
@@ -16,6 +27,7 @@ function yamlExample(edges) {
   return "system:\n  components:\n    - blocks:\n"+blocks.join("\n")+'\n      type: "OTD"\n';
 }
 function reset() {
+  model=undefined;
   results.hidden = true;
   status.textContent = "";
 }
@@ -45,12 +57,14 @@ get("recognize").addEventListener("submit", event => {
   event.preventDefault();
   reset();
   try {
-    const codes = identify(parseBlocks(input.value));
-    for (const [id,code] of [["topology",codes.topology_code], ["skeleton",codes.skeleton_code]]) {
+    model=identifyWithTrace(parseBlocks(input.value));
+    for (const [id,code] of [["topology",model.colored.code], ["skeleton",model.skeleton.code]]) {
       const link = get(id);
       link.textContent = code;
       link.href = "/atlas/topology/?match=exact&id=" + encodeURIComponent(code);
     }
+    mode.value="colored";
+    showTopology();
     results.hidden = false;
   } catch (error) {
     status.textContent = error instanceof SyntaxError ? "JSON 格式无效，请检查括号和引号。" : error.message;

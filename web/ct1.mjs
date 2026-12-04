@@ -88,7 +88,7 @@ function graphOf({nodes, edges}) {
   return graph;
 }
 
-function encode(graph, colored) {
+function encode(graph, colored, detail = false) {
   const paint = (word, swap) => colored
     ? (swap ? word.replace(/[AB]/g, ch => SWAP[ch]) : word)
     : "X".repeat(word.length);
@@ -96,26 +96,35 @@ function encode(graph, colored) {
   const exchanges = colored ? [false,true] : [false];
   function trace(u, v) {
     let word = graph.get(u).get(v);
+    const vertices = [u,v];
     while (graph.get(v).size === 2) {
       const w = [...graph.get(v).keys()].find(neighbor => neighbor !== u);
       word += graph.get(v).get(w);
+      vertices.push(w);
       [u,v] = [v,w];
     }
-    return [v,word];
+    return {end:v,word,vertices};
+  }
+  function letters({word,vertices}, swap) {
+    return [...paint(word,swap)].map((text,i)=>({text, edges:[[vertices[i],vertices[i+1]]]}));
   }
   if (!junctions.length) {
     const tip = [...graph.keys()].find(node => graph.get(node).size === 1);
-    const [,word] = trace(tip,graph.get(tip).keys().next().value);
-    const variants = [word,[...word].reverse().join("")].flatMap(w => exchanges.map(swap=>paint(w,swap)));
-    return "CT1-" + variants.sort()[0];
+    const forward = trace(tip,graph.get(tip).keys().next().value);
+    const reverse = {word:[...forward.word].reverse().join(""),vertices:[...forward.vertices].reverse()};
+    const variants = [forward,reverse].flatMap(path =>
+      exchanges.map(swap=>({code:paint(path.word,swap),path,swap})));
+    const best = variants.reduce((a,b)=>b.code<a.code?b:a);
+    return detail ? {code:"CT1-"+best.code, spine:best.path.vertices, swap:best.swap,
+                     tokens:letters(best.path,best.swap)} : "CT1-"+best.code;
   }
   const links = new Map(), arms = new Map();
   for (const u of junctions) {
     links.set(u,new Map()); arms.set(u,[]);
     for (const v of graph.get(u).keys()) {
-      const [end,word] = trace(u,v);
-      if (graph.get(end).size === 1) arms.get(u).push(word);
-      else links.get(u).set(end,word);
+      const arm = trace(u,v);
+      if (graph.get(arm.end).size === 1) arms.get(u).push(arm);
+      else links.get(u).set(arm.end,arm);
     }
   }
   let paths = [], longest = 0;
@@ -134,21 +143,63 @@ function encode(graph, colored) {
     }
   }
   function group(site, excluded, swap) {
-    const words = arms.get(site).map(word=>paint(word,swap));
-    for (const [v,word] of links.get(site)) {
-      if (!excluded.includes(v)) words.push(paint(word,swap)+group(v,[site],swap));
+    const words = arms.get(site).map(arm=>paint(arm.word,swap));
+    for (const [v,arm] of links.get(site)) {
+      if (!excluded.includes(v)) words.push(paint(arm.word,swap)+group(v,[site],swap));
     }
     const counts = new Map();
     for (const word of words.sort()) counts.set(word,(counts.get(word)||0)+1);
     return "(" + [...counts].map(([word,n])=>(n>1?n:"")+word).join(".") + ")";
   }
-  const variants = paths.flatMap(path=>exchanges.map(swap=>path.map((site,i)=>
-    group(site,path,swap) + (i+1<path.length ? paint(links.get(site).get(path[i+1]),swap) : "")
-  ).join("")));
-  return "CT1-" + variants.sort()[0];
+  const variants = paths.flatMap(path=>exchanges.map(swap=>({path,swap,code:path.map((site,i)=>
+    group(site,path,swap) + (i+1<path.length ? paint(links.get(site).get(path[i+1]).word,swap) : "")
+  ).join("")})));
+  const {path,swap,code} = variants.reduce((a,b)=>b.code<a.code?b:a);
+  if (!detail) return "CT1-" + code;
+
+  const plain = text => ({text,edges:[]});
+  function explainGroup(site, excluded) {
+    const byWord=new Map();
+    function add(tokens) {
+      const word=tokens.map(token=>token.text).join("");
+      if (!byWord.has(word)) byWord.set(word,[]);
+      byWord.get(word).push(tokens);
+    }
+    for (const arm of arms.get(site)) add(letters(arm,swap));
+    for (const [v,arm] of links.get(site)) {
+      if (!excluded.includes(v)) add([...letters(arm,swap),...explainGroup(v,[site])]);
+    }
+    const parts=[];
+    for (const word of [...byWord.keys()].sort()) {
+      if (parts.length) parts.push(plain("."));
+      const repetitions=byWord.get(word);
+      const merged=repetitions[0].map((token,i)=>({
+        text:token.text,edges:repetitions.flatMap(items=>items[i].edges)
+      }));
+      if (repetitions.length>1) parts.push({text:String(repetitions.length),edges:merged.flatMap(token=>token.edges)});
+      parts.push(...merged);
+    }
+    return [{text:"(",edges:parts.flatMap(token=>token.edges)},...parts,plain(")")];
+  }
+  const spine=[path[0]], tokens=[];
+  for (const [i,site] of path.entries()) {
+    tokens.push(...explainGroup(site,path));
+    if (i+1<path.length) {
+      const arm=links.get(site).get(path[i+1]);
+      spine.push(...arm.vertices.slice(1));
+      tokens.push(...letters(arm,swap));
+    }
+  }
+  if (tokens.map(token=>token.text).join("")!==code) throw new Error("CT1 图示无法匹配编号。");
+  return {code:"CT1-"+code,spine,swap,tokens};
 }
 
 export function identify(record) {
   const graph = graphOf(record);
   return { topology_code: encode(graph,true), skeleton_code: encode(graph,false) };
+}
+
+export function identifyWithTrace(record) {
+  const graph=graphOf(record);
+  return {graph, colored:encode(graph,true,true), skeleton:encode(graph,false,true)};
 }
