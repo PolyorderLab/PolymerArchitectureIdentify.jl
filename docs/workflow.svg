@@ -1,52 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 294" role="img" aria-labelledby="title desc">
-  <title id="title">PAI topology identification workflow</title>
-  <desc id="desc">Validate a block connection table, find candidate spines, recursively encode arms, and return exact colored and uncolored CT1 codes.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 392" role="img" aria-labelledby="title desc">
+  <title id="title">PAI: exact CT1 topology identification</title>
+  <desc id="desc">Five stages from block tables through validation, spine selection, recursive notation and canonical comparison.</desc>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#223444"/>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z"/>
     </marker>
     <style>
-      text { font-family: system-ui, sans-serif; fill: #172c3d; }
-      .title { font-size: 25px; font-weight: 700; }
-      .name { font-size: 17px; font-weight: 700; }
-      .label { font-size: 13px; }
-      .code { font: 13px ui-monospace, monospace; }
+      text{font-family:Arial,sans-serif;fill:#151515}
+      .title{font-size:23px;font-weight:700}.heading{font-size:16px;font-weight:700}
+      .caption{font-size:13px}.code{font:14px monospace}
+      .box{fill:white;stroke:#535353;stroke-width:1.15}
+      .line{fill:none;stroke:#151515;stroke-width:1.65}
     </style>
   </defs>
-  <rect width="1080" height="294" fill="#fff"/>
-  <text class="title" x="24" y="36">PAI · Polymer Architecture Identify</text>
-  <text class="label" x="25" y="60">One block per edge · Exact matching of acyclic A/B architectures</text>
-  <g fill="none" stroke="#223444" stroke-width="1.6" marker-end="url(#arrow)">
-    <path d="M 216 159 H 237"/><path d="M 427 159 H 448"/>
-    <path d="M 638 159 H 659"/><path d="M 849 159 H 870"/>
+  <rect width="1160" height="392" fill="#fff"/>
+  <text x="22" y="35" class="title">PAI · Exact CT1 topology identification</text>
+  <g class="box">
+    <rect x="22" y="62" width="199" height="181" rx="8"/>
+    <rect x="251" y="62" width="199" height="181" rx="8"/>
+    <rect x="480" y="62" width="199" height="181" rx="8"/>
+    <rect x="709" y="62" width="199" height="181" rx="8"/>
+    <rect x="938" y="62" width="199" height="181" rx="8"/>
+    <rect x="22" y="273" width="657" height="88" rx="8"/>
+    <rect x="709" y="273" width="428" height="88" rx="8"/>
   </g>
-  <g stroke-width="1.3">
-    <rect x="24" y="83" width="190" height="151" rx="9" fill="#f1f6f9" stroke="#889da9"/>
-    <rect x="235" y="83" width="190" height="151" rx="9" fill="#edf6fb" stroke="#2681ad"/>
-    <rect x="446" y="83" width="190" height="151" rx="9" fill="#edf6fb" stroke="#2681ad"/>
-    <rect x="657" y="83" width="190" height="151" rx="9" fill="#edf7f4" stroke="#198571"/>
-    <rect x="868" y="83" width="190" height="151" rx="9" fill="#edf7f4" stroke="#198571"/>
+  <g class="line" marker-end="url(#arrow)">
+    <path d="M221 151H248"/><path d="M450 151H477"/><path d="M679 151H706"/><path d="M908 151H935"/>
+    <path d="M1038 243V270"/>
   </g>
-  <g class="name">
-    <text x="38" y="111">Block table</text><text x="249" y="111">Tree validation</text>
-    <text x="460" y="111">Spine and arms</text><text x="671" y="111">Canonical code</text>
-    <text x="882" y="111">Exact comparison</text>
+  <g class="heading">
+    <text x="34" y="89">Block connection table</text><text x="263" y="89">Validate the tree</text>
+    <text x="492" y="89">Select candidate spines</text><text x="721" y="89">Encode side arms</text>
+    <text x="950" y="89">Choose canonical CT1</text>
+    <text x="34" y="299">Two comparison modes</text><text x="721" y="299">Exact matching</text>
   </g>
-  <g class="label">
-    <text x="38" y="184">Endpoints and species</text><text x="38" y="207">One edge per block</text>
-    <text x="249" y="184">Connected and acyclic</text><text x="249" y="207">Keep block boundaries</text>
-    <text x="460" y="184">Most branch points</text><text x="460" y="207">Encode side arms recursively</text>
-    <text x="671" y="184">Compare tied spines</text><text x="671" y="207">Both directions and A/B swap</text>
-    <text x="882" y="184">A/B topology</text><text x="882" y="207">X denotes an uncolored block</text>
+  <g class="line">
+    <path d="M45 117H198 M45 145H198 M45 173H198 M100 114V173 M145 114V173"/>
+    <path d="M292 149H407 M350 149L374 119"/>
+    <path d="M504 148H653" stroke-width="2.8"/>
+    <path d="M527 148L510 121 M572 148L572 169 M620 148L639 122 M620 148L645 173"/>
+    <path d="M752 148H794L825 124 M794 148L825 174"/>
+  </g>
+  <g>
+    <circle cx="292" cy="149" r="4"/><circle cx="350" cy="149" r="4"/><circle cx="407" cy="149" r="4"/><circle cx="374" cy="119" r="4"/>
+    <circle cx="527" cy="148" r="4"/><circle cx="572" cy="148" r="4"/><circle cx="620" cy="148" r="4"/>
+    <circle cx="752" cy="148" r="4"/><circle cx="794" cy="148" r="4"/><circle cx="825" cy="124" r="4"/><circle cx="825" cy="174" r="4"/>
   </g>
   <g class="code">
-    <text x="38" y="151">u, v, A</text><text x="249" y="151">|E| = |V| − 1</text>
-    <text x="671" y="151">min(variants)</text><text x="882" y="146">CT1-(2A.B)</text>
-    <text x="882" y="164">CT1-(3X)</text>
+    <text x="53" y="108">u</text><text x="110" y="108">v</text><text x="154" y="108">type</text>
+    <text x="53" y="136">0</text><text x="110" y="136">1</text><text x="154" y="136">A</text>
+    <text x="53" y="164">1</text><text x="110" y="164">2</text><text x="154" y="164">B</text>
+    <text x="269" y="200">|E| = |V| − 1</text>
+    <text x="765" y="139">B</text><text x="836" y="129">A</text><text x="836" y="177">A</text>
+    <text x="954" y="138">CT1-(2A.B)</text><text x="954" y="161">CT1-(A.2B)</text>
+    <text x="734" y="205">B(2A)</text>
   </g>
-  <g transform="translate(477 137)" fill="#fff" stroke="#2681ad" stroke-width="2">
-    <path d="M 0 15 H 116 M 30 15 L 13 0 M 60 15 V 0 M 90 15 L 106 0 M 90 15 L 106 28" fill="none"/>
-    <circle cx="30" cy="15" r="4"/><circle cx="60" cy="15" r="4"/><circle cx="90" cy="15" r="4"/>
+  <g class="caption">
+    <text x="34" y="221">One block per row</text>
+    <text x="263" y="222">Connected, no cycles</text>
+    <text x="492" y="205">Most branch points</text><text x="492" y="225">Compare both directions</text>
+    <text x="721" y="225">Nest at branch points</text>
+    <text x="950" y="201">Include global A/B swap</text><text x="950" y="221">Take lexicographic minimum</text>
+    <text x="34" y="326">A/B labels retained for colored topology</text>
+    <text x="34" y="347">Every block becomes X for the uncolored skeleton</text>
+    <text x="721" y="326">Compare complete CT1 strings</text>
+    <text x="721" y="347">Find matching topology or skeleton in the atlas</text>
   </g>
-  <text class="label" x="25" y="265">Match by whole-string equality. Decode a CT1 string to recover edges and branch points.</text>
 </svg>

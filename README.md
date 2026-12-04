@@ -65,7 +65,13 @@ ct1(3, blocks; colored=false) # CT1-XX
 
 To use PAI from another Julia project, develop the local checkout with `Pkg.develop(path="/path/to/PAI")`. The Julia API accepts one-based integer endpoints or a vector of explicit endpoint labels with a connection table. JSON loading and decoding are available through the Python CLI.
 
-## How CT1 works
+## Browser tool
+
+The repository includes the browser recognizer under [web/](web/). On the lab site, open **Software → PAI → Online recognition**. Paste one block per row as `u,v,species`, or paste a JSON object with `nodes` and `edges`. The browser calculates the two CT1 codes locally. Its result links open exact matches in the topology atlas.
+
+## Where CT1 comes from
+
+CT1 takes its main-spine idea from the [caterpillar tree](https://www.sciencedirect.com/science/article/pii/0012365X73900678), whose non-leaf vertices form a path. PAI applies that idea to block graphs by following uninterrupted block sequences between junctions and extending the notation to recursive side arms. A side arm can itself branch, so the same grammar also encodes trees outside the caterpillar class. CT1 is PAI's notation.
 
 1. Validate the input tree and preserve every block boundary, including degree-two junctions.
 2. Keep every candidate main chain that passes through the most branch points. A linear chain is encoded end to end.
@@ -73,6 +79,14 @@ To use PAI from another Julia project, develop the local checkout with `Pkg.deve
 4. Compare both directions of every candidate main chain. For colored CT1, also compare the global A/B swap. The lexicographically smallest string is canonical.
 
 Equality of complete CT1 strings is the identification rule. The uncolored mode preserves the same connectivity with every block labeled X. Block length and fraction belong to the sample metadata. CT1 identifies topology and has no dependence on simulation output or a reference catalog.
+
+| Architecture | Colored CT1 | Uncolored CT1 |
+| --- | --- | --- |
+| Linear AB | `CT1-AB` | `CT1-XX` |
+| Star with two A arms and one B arm | `CT1-(2A.B)` | `CT1-(3X)` |
+| Recursive nine-block tree | `CT1-(2A)A(B(2A))B(A.B)` | `CT1-(2X)X(X(2X))X(2X)` |
+
+In the last example, the main chain passes through three junctions. Its two connecting blocks are A and B. The middle junction has a B arm that splits into two A arms. Compare `(2A)` (two separate A arms) with `(AA)` (a single arm with two consecutive A blocks).
 
 ## Verification
 

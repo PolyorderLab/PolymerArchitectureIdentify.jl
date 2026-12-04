@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PAI 在线拓扑识别</title>
+  <style>
+    body{max-width:900px;margin:2rem auto;padding:0 1rem;background:#f5f7fa;color:#17212b;font:16px/1.6 system-ui}
+    main,section{background:white;padding:clamp(1rem,4vw,2rem);border-radius:10px;margin:1rem 0}
+    a{color:#087870}textarea{display:block;width:100%;box-sizing:border-box;padding:.75rem;font:1rem monospace}
+    button,select{font:inherit;padding:.4rem .65rem;margin:.5rem .5rem .5rem 0}
+    dt{font-weight:600}dd{margin:0 0 .8rem;overflow-wrap:anywhere}#status{color:#962c2c}
+  </style>
+</head>
+<body>
+  <nav><a href="/software.html#pai">PAI 使用说明</a> · <a href="/atlas/topology/">拓扑图鉴</a> · <a href="https://github.com/PolyorderLab/PAI">GitHub</a></nav>
+  <main>
+    <h1>PAI 在线拓扑识别</h1>
+    <form id="recognize">
+      <label for="blocks">嵌段连接表</label>
+      <p id="format">每行填两个端点和一个组分，例如 <code>left,junction,A</code>。支持逗号、制表符、空格和 <code>nodes/edges</code> JSON。最多 128 个嵌段，计算在浏览器完成。</p>
+      <textarea id="blocks" rows="9" maxlength="65536" spellcheck="false" aria-describedby="format" required></textarea>
+      <button type="submit">识别 CT1</button>
+      <label for="examples">填入示例</label>
+      <select id="examples">
+        <option value="">选择结构</option>
+        <option value="linear">线形 AB</option>
+        <option value="star">星形 AAB</option>
+        <option value="branched">递归支化 9 嵌段</option>
+      </select>
+    </form>
+    <p id="status" role="alert"></p>
+    <section id="results" hidden aria-live="polite">
+      <h2>识别结果</h2>
+      <dl>
+        <dt>有色 CT1 · 按 A/B 排列查图鉴</dt>
+        <dd><a id="topology"></a></dd>
+        <dt>无色 CT1 · 查看同骨架的 A/B 排列</dt>
+        <dd><a id="skeleton"></a></dd>
+      </dl>
+      <p>结果链接按完整编号匹配。图鉴覆盖 2–10 嵌段，未收录的编号在图鉴中会显示无结果。</p>
+    </section>
+  </main>
+  <script type="module" src="./recognize.mjs"></script>
+</body>
+</html>
