@@ -14,6 +14,21 @@ for (const data of [blocks,{blocks},{components:[{blocks}]},{system:{components:
                    {topology_code:"CT1-AB", skeleton_code:"CT1-XX"});
 }
 assert.throws(()=>parseBlocks(JSON.stringify({components:[{blocks},{blocks}]})), /一次识别一个/);
+const yaml=`system:
+  components:
+    - blocks:
+        - label: "b1"
+          length: 0.35
+          segment: "A"
+          ends:
+            - "N1"
+            - "N2"
+        - segment: "B"
+          ends: ["N2", "N3"]
+      type: "OTD"
+`;
+assert.deepEqual(identify(parseBlocks(yaml)), {topology_code:"CT1-AB", skeleton_code:"CT1-XX"});
+assert.throws(()=>parseBlocks(yaml+'    - type: "OTD"\n'), /一次识别一个/);
 
 if (process.argv[2]) {
   const input = readFileSync(process.argv[2],"ascii").trim().split(/\r?\n/);

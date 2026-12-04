@@ -1,3 +1,5 @@
+import {parsePolymerYaml} from "./polymer-yaml.mjs";
+
 const MAX_BLOCKS = 128;
 const SWAP = { A: "B", B: "A" };
 
@@ -44,6 +46,9 @@ export function parseBlocks(input) {
       return data;
     }
     return fromPolymer(data);
+  }
+  if (/^\s*(?:- +)?(?:system|components|blocks):/m.test(text)) {
+    return fromPolymer(parsePolymerYaml(text));
   }
   const edges = [];
   for (const [index, line] of text.split(/\r?\n/).entries()) {

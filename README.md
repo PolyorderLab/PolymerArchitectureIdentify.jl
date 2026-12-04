@@ -71,6 +71,8 @@ The repository includes the browser recognizer under [web/](web/). On the lab si
 
 The browser also accepts Polymer.jl `blocks` records using `segment` and `ends`, a single component object, or a Polyorder `config.json` with one entry at `system.components`. Identical names in `ends` denote the same junction. An unlisted endpoint is a distinct free end. For a blend or a multi-component system, paste the component you want to identify.
 
+TAPD samples can be pasted or opened as their accompanying `.yml` configuration. This reader covers the indentation-based `system.components[].blocks[]` records written by the TAPD generator. It reads `segment` and `ends` for topology. For a binary MATLAB sample, use the accompanying `.yml` file. All examples in the browser use this YAML format.
+
 ## Where CT1 comes from
 
 CT1 takes its main-spine idea from the [caterpillar tree](https://www.sciencedirect.com/science/article/pii/0012365X73900678), whose non-leaf vertices form a path. PAI applies that idea to block graphs by following uninterrupted block sequences between junctions and extending the notation to recursive side arms. A side arm can itself branch, so the same grammar also encodes trees outside the caterpillar class. CT1 is PAI's notation.
