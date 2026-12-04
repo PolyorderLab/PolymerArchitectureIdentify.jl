@@ -22,6 +22,7 @@
       .line{fill:none;stroke:#53647b;stroke-width:1.65}
       .a{stroke:#023eff}.b{stroke:#ff7c00}
       .a-text{fill:#1746bc}.b-text{fill:#aa4b00}.x-text{fill:#51667c}
+      .pair-text{fill:#6b459d}
       .tag{font-size:14px;font-weight:700}
       .name-code{font:700 23px monospace}
     </style>
@@ -80,7 +81,7 @@
     <text x="388" y="337" class="a-text">A</text>
     <text x="550" y="337" class="b-text">(B(2A))</text>
     <text x="716" y="337" class="b-text">B</text>
-    <text x="882" y="337" fill="#6b459d">(A.B)</text>
+    <text x="882" y="337" class="pair-text">(A.B)</text>
   </g>
   <g fill="none" stroke-linecap="round">
     <path d="M226 449H882" stroke="#d8e6fa" stroke-width="17"/>
