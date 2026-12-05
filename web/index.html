@@ -32,6 +32,11 @@
   <nav><a href="/software.html#pai">PAI 使用说明</a> · <a href="/atlas/topology/">拓扑图鉴</a> · <a href="https://github.com/PolyorderLab/PAI">GitHub</a></nav>
   <main>
     <h1>PAI 在线拓扑识别</h1>
+    <form id="recognize-run">
+      <label for="run-id">数据库 Run ID</label>
+      <input id="run-id" inputmode="numeric" pattern="[1-9][0-9]{0,17}" maxlength="18" placeholder="例如 5922 或 30238" required>
+      <button type="submit">读取配置并识别</button>
+    </form>
     <form id="recognize">
       <label for="blocks">嵌段连接表</label>
       <p id="format">可粘贴 TAPD 样本的 <code>.yml</code> 全文、Polyorder 配置 JSON 或嵌段连接表。提供分数时，每个嵌段都要填写，合计应为 1。连接表可在第 4 列填写分数。最多 128 个嵌段，计算在浏览器完成。MAT 文件请使用同名 <code>.yml</code> 配置。</p>
@@ -52,6 +57,7 @@
     <p id="status" role="alert"></p>
     <section id="results" hidden aria-live="polite">
       <h2>识别结果</h2>
+      <p id="run-source" hidden><a id="run-record"></a></p>
       <dl>
         <dt>有色 CT1 · 按 A/B 排列查图鉴</dt>
         <dd><a id="topology"></a></dd>
@@ -71,6 +77,6 @@
       <p id="active-segment" aria-live="polite"></p>
     </section>
   </main>
-  <script type="module" src="./recognize.mjs?view=3"></script>
+  <script type="module" src="./recognize.mjs?view=4"></script>
 </body>
 </html>

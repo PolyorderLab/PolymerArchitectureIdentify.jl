@@ -79,6 +79,8 @@ TAPD samples can be pasted or opened as their accompanying `.yml` configuration.
 
 Polymer endpoint IDs may be integers (as in older `config.yml` files) or names (as in current `config.json` files). The browser includes a real legacy example, run 5922. Integer `1` and the string `"1"` are distinct junction IDs.
 
+On the lab site, enter a database Run ID (for example 5922 or 30238) to identify the configuration stored for that run. This uses the site's read-only `/api/runs/{id}` endpoint and displays the same CT1 codes, fraction check, and interactive topology as pasted input.
+
 ## Where CT1 comes from
 
 CT1 takes its main-spine idea from the [caterpillar tree](https://www.sciencedirect.com/science/article/pii/0012365X73900678), whose non-leaf vertices form a path. PAI applies that idea to block graphs by following uninterrupted block sequences between junctions and extending the notation to recursive side arms. A side arm can itself branch, so the same grammar also encodes trees outside the caterpillar class. CT1 is PAI's notation.
