@@ -8,6 +8,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PAITest(unittest.TestCase):
+    def test_numeric_legacy_junctions(self):
+        blocks = [{"segment": "A", "ends": [1]}, {"segment": "B", "ends": [1]}]
+        self.assertEqual(identify({"blocks": blocks})["topology_code"], "CT1-AB")
+        blocks[1]["ends"] = ["1"]
+        with self.assertRaises(ValueError):
+            identify({"blocks": blocks})
+
     def test_recursive_example_round_trip(self):
         record = json.loads((ROOT / "examples" / "branched-ab.json").read_text())
         result = identify(record)

@@ -1,4 +1,4 @@
-import { identifyWithTrace, parseBlocks } from "./ct1.mjs?view=2";
+import { identifyWithTrace, parseBlocks } from "./ct1.mjs?view=3";
 import { renderTopology } from "./topology-view.mjs?view=2";
 
 const get = id => document.getElementById(id);
@@ -21,6 +21,40 @@ const examples = {
   branched: [["N1","N2","A"],["N1","N3","B"],["N1","N4","B"],["N2","N5","A"],
              ["N2","N6","A"],["N3","N7","A"],["N3","N8","B"],["N4","N9","A"],["N4","N10","A"]]
 };
+const legacyRun5922 = `system:
+  components:
+    - type: BCP
+      label: torus7
+      length: 1.0
+      volume_fraction: 1.0
+      blocks:
+        - label: A1
+          segment: A
+          length: 0.15
+          ends:
+            - 1
+        - label: A2
+          segment: A
+          length: 0.05
+          ends:
+            - 1
+        - label: A3
+          segment: A
+          length: 0.05
+          ends:
+            - 2
+        - label: B1
+          segment: B
+          length: 0.25
+          ends:
+            - 1
+            - 2
+        - label: B2
+          segment: B
+          length: 0.5
+          ends:
+            - 2
+`;
 function yamlExample(edges) {
   const blocks=edges.map(([u,v,label,length=1/edges.length],i)=>
     `        - label: "b${i+1}"\n          length: ${length}\n          segment: "${label}"\n          ends:\n            - "${u}"\n            - "${v}"`);
@@ -34,7 +68,7 @@ function reset() {
 input.addEventListener("input", reset);
 get("examples").addEventListener("change", event => {
   if (!event.target.value) return;
-  input.value = yamlExample(examples[event.target.value]);
+  input.value = event.target.value==="run5922" ? legacyRun5922 : yamlExample(examples[event.target.value]);
   reset();
   input.focus();
 });

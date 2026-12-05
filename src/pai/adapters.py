@@ -4,7 +4,7 @@ def from_blocks(blocks, node_count=None):
     """Return (nodes, edges) for one chain. Each missing end is a distinct free tip.
 
     Explicit records use u/v/species. Polyorder records use ends/segment;
-    ends are junction names, and each block has two physical endpoints.
+    ends are junction names or integer IDs, and each block has two physical endpoints.
     Explicit records with node_count follow the scan's one-based node numbering.
     Fractions and block names do not enter the graph.
     """
@@ -36,8 +36,8 @@ def from_blocks(blocks, node_count=None):
             raise ValueError("A block can name up to two junctions")
         pair = []
         for name in ends:
-            if not isinstance(name, str) or not name:
-                raise ValueError("Junction names must be nonempty strings")
+            if type(name) is not int and not (isinstance(name, str) and name.strip()):
+                raise ValueError("Junction IDs must be integers or nonempty strings")
             if name not in junctions:
                 junctions[name] = count
                 count += 1

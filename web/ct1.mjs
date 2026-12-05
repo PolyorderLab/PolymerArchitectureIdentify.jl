@@ -1,4 +1,4 @@
-import {parsePolymerYaml} from "./polymer-yaml.mjs?view=2";
+import {parsePolymerYaml} from "./polymer-yaml.mjs?view=3";
 
 const MAX_BLOCKS = 128;
 const SWAP = { A: "B", B: "A" };
@@ -22,8 +22,8 @@ function fromPolymer(data) {
   }
   const edges = blocks.map((block, i) => {
     if (!Array.isArray(block?.ends) || block.ends.length > 2 ||
-        block.ends.some(name => typeof name !== "string" || !name.trim())) {
-      throw new Error(`第 ${i+1} 个嵌段的 ends 应为含零至两个连接点名称的数组。`);
+        block.ends.some(name => !(typeof name==="string" && name.trim()) && !Number.isSafeInteger(name))) {
+      throw new Error(`第 ${i+1} 个嵌段的 ends 应包含零至两个连接点编号，编号可为整数或名称。`);
     }
     const ends = block.ends.map(name => {
       if (!junctions.has(name)) junctions.set(name,newNode());

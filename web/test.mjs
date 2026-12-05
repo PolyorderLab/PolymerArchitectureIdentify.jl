@@ -38,6 +38,18 @@ for (const invalid of ["1,2,A,0.3\n2,3,B,0.6","1,2,A,0.3\n2,3,B","1,2,A,-0.1\n2,
   assert.throws(()=>identify(parseBlocks(invalid)), /分数/);
 }
 assert.throws(()=>parseBlocks(yaml+'    - type: "OTD"\n'), /一次识别一个/);
+const numericEnds=[
+  {segment:"A",length:0.15,ends:[1]}, {segment:"A",length:0.05,ends:[1]},
+  {segment:"A",length:0.05,ends:[2]}, {segment:"B",length:0.25,ends:[1,2]},
+  {segment:"B",length:0.5,ends:[2]}
+];
+assert.deepEqual(identify(parseBlocks(JSON.stringify({blocks:numericEnds}))),
+                 {topology_code:"CT1-(2A)B(A.B)",skeleton_code:"CT1-(2X)X(2X)"});
+assert.throws(()=>identify(parseBlocks(JSON.stringify({blocks:[
+  {segment:"A",ends:[1]}, {segment:"B",ends:["1"]}
+]}))),/树/);
+assert.deepEqual(identify(parseBlocks("blocks:\n  - segment: A\n    ends: [1]\n  - segment: B\n    ends: [1]")),
+                 {topology_code:"CT1-AB",skeleton_code:"CT1-XX"});
 
 function checkTrace(record, expected) {
   const {graph,colored,skeleton}=identifyWithTrace(record);

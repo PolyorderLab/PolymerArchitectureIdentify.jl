@@ -11,7 +11,15 @@ function scalar(value) {
 function endList(value) {
   if (!/^\[.*\]$/.test(value)) throw new Error("YAML 的 ends 应为列表。");
   const content=value.slice(1,-1).trim();
-  return content ? content.split(",").map(scalar) : [];
+  return content ? content.split(",").map(endpoint) : [];
+}
+
+function endpoint(value) {
+  const text=value.trim();
+  if (!/^[+-]?\d+$/.test(text)) return scalar(text);
+  const number=Number(text);
+  if (!Number.isSafeInteger(number)) throw new Error("YAML 端点编号超出安全整数范围。");
+  return number;
 }
 
 export function parsePolymerYaml(text) {
@@ -52,7 +60,7 @@ export function parsePolymerYaml(text) {
     }
     if (!block || row.indent<blockIndent) break;
     if (item && endIndent!==undefined && row.indent>=endIndent && row.indent>blockIndent) {
-      block.ends.push(scalar(item[1]));
+      block.ends.push(endpoint(item[1]));
       continue;
     }
     const field=(item ? item[1] : row.text).match(/^([\w-]+):\s*(.*)$/);
