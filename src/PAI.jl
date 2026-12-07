@@ -1,7 +1,14 @@
 module PAI
 
 include("CT1.jl")
-using .CT1: ct1, Edge, read_edges
-export ct1, Edge, read_edges
+include("Adapters.jl")
+include("MiniJSON.jl")
+include("CLI.jl")
+
+using .CT1: ct1, decode, Edge, read_edges
+using .Adapters: from_blocks
+using .CLI: identify, run_cli
+
+export ct1, decode, from_blocks, identify, Edge, read_edges
 
 end

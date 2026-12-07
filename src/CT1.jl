@@ -1,6 +1,6 @@
 module CT1
 
-export ct1, Edge, read_edges
+export ct1, decode, Edge, read_edges
 
 const Edge = Tuple{Int,Int,Char}
 const Neighbors = Vector{Vector{Tuple{Int,Char}}}
@@ -141,15 +141,120 @@ end
 
 """Normalize explicit vertex names to Julia indices before encoding."""
 function ct1(nodes::AbstractVector, edges; colored::Bool=true)
-    indices = Dict(node => i for (i, node) in enumerate(nodes))
-    length(indices) == length(nodes) || throw(ArgumentError("duplicate vertex name"))
+    indices = Dict{Any,Int}()
+    for (i, node) in enumerate(nodes)
+        (!(node isa Bool) && (node isa Integer || node isa AbstractString)) ||
+            throw(ArgumentError("node IDs must be integers or strings"))
+        key = node isa Integer ? Int(node) : String(node)
+        haskey(indices, key) && throw(ArgumentError("duplicate vertex name"))
+        indices[key] = i
+    end
     blocks = Edge[]
-    for (u, v, species) in edges
-        i, j = get(indices, u, 0), get(indices, v, 0)
-        label = colored && species isa AbstractString ? only(species) : species
-        push!(blocks, (i, j, colored ? Char(label) : 'X'))
+    for edge in edges
+        (length(edge) == 3 || length(edge) == 4) ||
+            throw(ArgumentError("expected a block (u, v, species[, length])"))
+        u, v, species = edge[1], edge[2], edge[3]
+        (!(u isa Bool) && (u isa Integer || u isa AbstractString)) &&
+        (!(v isa Bool) && (v isa Integer || v isa AbstractString)) ||
+            throw(ArgumentError("edge refers to an invalid node ID"))
+        ukey = u isa Integer ? Int(u) : String(u)
+        vkey = v isa Integer ? Int(v) : String(v)
+        i, j = get(indices, ukey, 0), get(indices, vkey, 0)
+        if species isa AbstractString
+            !isempty(strip(species)) || throw(ArgumentError("species must be a nonempty string"))
+            label = colored ? (length(species) == 1 ? first(species) : throw(ArgumentError("expected A/B"))) : 'X'
+        elseif species isa Char
+            label = colored ? species : 'X'
+        else
+            throw(ArgumentError("species must be a character or nonempty string"))
+        end
+        push!(blocks, (i, j, label))
     end
     return ct1(length(nodes), blocks; colored)
+end
+
+"""Recover connectivity and CT1 edge labels, including X for skeletons."""
+function decode(code::AbstractString)
+    str = String(code)
+    is_skeleton = occursin('X', str)
+    alphabet = is_skeleton ? "X" : "AB"
+    full_re = Regex("^CT1-[$(alphabet)0-9().]+\$")
+    occursin(full_re, str) || throw(ArgumentError("invalid CT1 notation"))
+
+    block_re = Regex("^[$(alphabet)]+\$")
+    count_re = r"^[1-9][0-9]*$"
+    tok_re = Regex("[$(alphabet)]+|[0-9]+|[().]")
+    tokens = [m.match for m in eachmatch(tok_re, str[5:end])]
+    isempty(tokens) && throw(ArgumentError("invalid CT1 notation"))
+
+    pos = 1
+    peek() = pos <= length(tokens) ? tokens[pos] : nothing
+
+    function take(pattern::Regex)
+        tok = peek()
+        (tok !== nothing && occursin(pattern, tok)) ||
+            throw(ArgumentError("invalid CT1 notation"))
+        pos += 1
+        return tok
+    end
+
+    function parse_group()
+        take(r"^\($")
+        arms = Vector{Tuple{Int,String,Vector{Any}}}()
+        while true
+            tok = peek()
+            count = if tok !== nothing && all(isdigit, tok)
+                parse(Int, take(count_re))
+            else
+                1
+            end
+            word = take(block_re)
+            children = peek() == "(" ? parse_group() : Any[]
+            push!(arms, (count, word, children))
+            if peek() != "."
+                break
+            end
+            take(r"^\.$")
+        end
+        take(r"^\)$")
+        return arms
+    end
+
+    edges = Edge[]
+
+    function add_path(start::Int, word::AbstractString)
+        cur = start
+        for species in word
+            nxt = length(edges) + 2
+            push!(edges, (cur, nxt, species))
+            cur = nxt
+        end
+        return cur
+    end
+
+    function add_arms(start::Int, arms)
+        for (count, word, children) in arms
+            for _ in 1:count
+                tip = add_path(start, word)
+                add_arms(tip, children)
+            end
+        end
+    end
+
+    site = 1
+    if peek() != "("
+        add_path(site, take(block_re))
+    else
+        while true
+            add_arms(site, parse_group())
+            if peek() === nothing
+                break
+            end
+            site = add_path(site, take(block_re))
+        end
+    end
+    peek() === nothing || throw(ArgumentError("unexpected trailing CT1 data"))
+    return collect(1:(length(edges) + 1)), edges
 end
 
 """Parse a semicolon-separated line of u,v,species block records."""

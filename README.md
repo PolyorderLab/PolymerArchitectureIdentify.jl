@@ -6,18 +6,18 @@ PAI identifies block-copolymer connectivity from a connection table. It generate
 
 ## Install locally
 
-Clone the repository and run the commands below from its root.
+PAI is a native Julia package with no external runtime dependencies (Julia 1.10 or later). Clone the repository and run the commands below from its root.
 
 ```sh
 git clone https://github.com/PolyorderLab/PAI.git
 cd PAI
-python -m pip install .
-pai identify examples/branched-ab.json
+julia -e 'using Pkg; Pkg.develop(path=pwd())'
+./bin/pai identify examples/branched-ab.json
 ```
 
-Python 3.10 or later is required. The Python package distribution is `polymerarchitectureidentify`, the import is `pai`, and the executable is `pai`. Runtime dependencies are limited to the Python standard library. The module invocation `python -m pai` provides the same commands as the executable.
+On Windows PowerShell or Command Prompt, use `.\bin\pai.cmd` (or add `bin/` to `PATH` to invoke `pai` directly). You can also run the CLI script directly via `julia --project=. bin/pai.jl ...`.
 
-### Python CLI
+### Julia CLI
 
 ```sh
 pai identify examples/linear-ab.json
@@ -37,19 +37,7 @@ pai decode "CT1-(2A)A(B(2A))B(A.B)"
 
 The example yields `CT1-AB` and `CT1-XX`. Alternatively, a `blocks` array may use explicit `u`, `v`, `species` fields or named `ends` and a `segment` field. Identical junction names share a vertex. Each omitted end creates a distinct free end. See [the branched example](examples/branched-ab.json).
 
-```python
-from pai import ct1, decode
-
-nodes = [0, 1, 2]
-edges = [(0, 1, "A"), (1, 2, "B")]
-assert ct1(nodes, edges) == "CT1-AB"
-assert ct1(nodes, edges, colored=False) == "CT1-XX"
-decoded_nodes, decoded_edges = decode("CT1-AB")
-```
-
-### Julia
-
-PAI is also a native Julia package with no external runtime dependencies. Start Julia 1.10 or later with the repository as its active project.
+### Julia API
 
 ```sh
 julia --project=. -e 'using PAI; println(ct1(3, read_edges("1,2,A;2,3,B")))'
@@ -61,9 +49,10 @@ using PAI
 blocks = [(1, 2, 'A'), (2, 3, 'B')]
 ct1(3, blocks)                # CT1-AB
 ct1(3, blocks; colored=false) # CT1-XX
+decoded_nodes, decoded_edges = decode("CT1-AB")
 ```
 
-To use PAI from another Julia project, develop the local checkout with `Pkg.develop(path="/path/to/PAI")`. The Julia API accepts one-based integer endpoints or a vector of explicit endpoint labels with a connection table. JSON loading and decoding are available through the Python CLI.
+To use PAI from another Julia project or your default Julia environment, develop the local checkout with `Pkg.develop(path="/path/to/PAI")`. The Julia API accepts one-based integer endpoints, a vector of explicit endpoint labels with a connection table, or block records via `from_blocks` and `identify`.
 
 ## Browser tool
 
@@ -110,8 +99,10 @@ PAI defines the CT1 grammar, the choice among spines with the most junctions, th
 ## Verification
 
 ```sh
-python -m unittest discover -s tests
 julia --project=. test/runtests.jl
+node web/test.mjs
+node web/test-topology-view.mjs
+node web/test-run-lookup.mjs
 ```
 
-The Python and Julia encoders were cross-checked on 11,499 A/B trees with 2–10 blocks covering 434 uncolored skeletons. Both reproduced every colored and uncolored CT1 code. The check included vertex relabeling and global A/B exchange. The examples and tests in this repository are self-contained. The atlas corpus is maintained separately.
+The Julia encoder was cross-checked on 11,499 A/B trees with 2–10 blocks covering 434 uncolored skeletons, reproducing every colored and uncolored CT1 code under vertex relabeling and global A/B exchange. The examples and tests in this repository are self-contained. The atlas corpus is maintained separately.
