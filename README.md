@@ -4,9 +4,18 @@ PAI identifies block-copolymer connectivity from a connection table. It generate
 
 ![Color PAI workflow with a nine-block tree annotated alongside its colored and uncolored CT1 names](docs/workflow.svg)
 
-## Install locally
+## Install
 
-PAI is a native Julia package with no external runtime dependencies (Julia 1.10 or later). Clone the repository and run the commands below from its root.
+PAI is distributed as the native Julia package **`PolymerArchitectureIdentify`** (exporting the short alias `PAI`, with zero external runtime dependencies on Julia 1.10 or later). Install it from Julia's package manager or clone this repository for the CLI, browser tool, and MCP server:
+
+```julia
+using Pkg
+Pkg.add("PolymerArchitectureIdentify")
+# Or directly from GitHub before registration:
+# Pkg.add(url="https://github.com/PolyorderLab/PAI.git")
+```
+
+To develop locally or run the `pai` CLI from a checkout:
 
 ```sh
 git clone https://github.com/PolyorderLab/PAI.git
@@ -40,11 +49,13 @@ The example yields `CT1-AB` and `CT1-XX`. Alternatively, a `blocks` array may us
 ### Julia API
 
 ```sh
-julia --project=. -e 'using PAI; println(ct1(3, read_edges("1,2,A;2,3,B")))'
+julia --project=. -e 'using PolymerArchitectureIdentify; println(ct1(3, read_edges("1,2,A;2,3,B")))'
 ```
 
 ```julia
-using PAI
+using PolymerArchitectureIdentify
+# `PAI` is exported as an alias (`PAI === PolymerArchitectureIdentify`),
+# or use `import PolymerArchitectureIdentify as PAI`.
 
 blocks = [(1, 2, 'A'), (2, 3, 'B')]
 ct1(3, blocks)                # CT1-AB
@@ -52,7 +63,7 @@ ct1(3, blocks; colored=false) # CT1-XX
 decoded_nodes, decoded_edges = decode("CT1-AB")
 ```
 
-To use PAI from another Julia project or your default Julia environment, develop the local checkout with `Pkg.develop(path="/path/to/PAI")`. The Julia API accepts one-based integer endpoints, a vector of explicit endpoint labels with a connection table, or block records via `from_blocks` and `identify`.
+To use `PolymerArchitectureIdentify` from another Julia project or your default Julia environment, install it via `Pkg.add("PolymerArchitectureIdentify")` (or develop a local checkout with `Pkg.develop(path="/path/to/PAI")`). The Julia API accepts one-based integer endpoints, a vector of explicit endpoint labels with a connection table, or block records via `from_blocks` and `identify`.
 
 ## Browser tool
 
@@ -69,6 +80,20 @@ TAPD samples can be pasted or opened as their accompanying `.yml` configuration.
 Polymer endpoint IDs may be integers (as in older `config.yml` files) or names (as in current `config.json` files). The browser includes a real legacy example, run 5922. Integer `1` and the string `"1"` are distinct junction IDs.
 
 On the lab site, enter a database Run ID (for example 5922 or 30238) to identify the configuration stored for that run. This uses the site's read-only `/api/runs/{id}` endpoint and displays the same CT1 codes, fraction check, and interactive topology as pasted input.
+
+## MCP server and Agent skill
+
+PAI ships a zero-dependency **Model Context Protocol (MCP)** server under [mcp/](mcp/) and a companion Agent skill at [skills/pai/SKILL.md](skills/pai/SKILL.md) (Node.js 20 or later; no external npm packages or Julia installation required). It exposes four read-only tools (`pai_identify`, `pai_compare`, `pai_decode`, `pai_batch_identify`), two resources (`pai://ct1-spec`, `pai://examples`), and one prompt template (`identify-polymer-architecture`).
+
+```sh
+# Local stdio transport (Orca / Antigravity / Claude Desktop / Cursor / Codex)
+node mcp/server.mjs
+
+# Streamable HTTP transport (shared lab / remote clients)
+node mcp/server.mjs --http --host 127.0.0.1 --port 3100
+```
+
+Set `POLYORDER_API_BASE` to enable optional `run_id` lookups against a Polyorder workbench `/api/runs/{id}` endpoint. See [mcp/README.md](mcp/README.md) for client configuration snippets.
 
 ## Where CT1 comes from
 
@@ -103,6 +128,7 @@ julia --project=. test/runtests.jl
 node web/test.mjs
 node web/test-topology-view.mjs
 node web/test-run-lookup.mjs
+node mcp/test-mcp.mjs
 ```
 
 The Julia encoder was cross-checked on 11,499 A/B trees with 2–10 blocks covering 434 uncolored skeletons, reproducing every colored and uncolored CT1 code under vertex relabeling and global A/B exchange. The examples and tests in this repository are self-contained. The atlas corpus is maintained separately.

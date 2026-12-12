@@ -1,4 +1,4 @@
 #!/usr/bin/env julia
-using PAI
+using PolymerArchitectureIdentify
 
 exit(PAI.run_cli(ARGS))

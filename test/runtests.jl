@@ -1,9 +1,10 @@
-using PAI
+using PolymerArchitectureIdentify
 using Test
 
 const ROOT = dirname(@__DIR__)
 
 @testset "PAI CT1" begin
+    @test PAI === PolymerArchitectureIdentify
     @test ct1(3, read_edges("1,2,A;2,3,B")) == "CT1-AB"
     @test ct1(3, read_edges("1,2,A;2,3,B"); colored=false) == "CT1-XX"
     @test ct1(["left", "joint", "right"],
