@@ -1,0 +1,38 @@
+{
+  "name": "@polyorderlab/pai-mcp",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Zero-dependency MCP server and CT1 JavaScript engine for PAI (Polymer Architecture Identify).",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "pai-mcp": "./mcp/server.mjs"
+  },
+  "files": [
+    "mcp/",
+    "skills/",
+    "web/ct1.mjs",
+    "web/polymer-yaml.mjs",
+    "README.md"
+  ],
+  "scripts": {
+    "mcp": "node mcp/server.mjs",
+    "mcp:http": "node mcp/server.mjs --http --host 127.0.0.1 --port 3100",
+    "test": "node web/test.mjs && node web/test-topology-view.mjs && node web/test-run-lookup.mjs && node mcp/test-mcp.mjs"
+  },
+  "keywords": [
+    "polymer",
+    "block-copolymer",
+    "topology",
+    "ct1",
+    "scft",
+    "mcp",
+    "model-context-protocol"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PolyorderLab/PAI.git"
+  }
+}
