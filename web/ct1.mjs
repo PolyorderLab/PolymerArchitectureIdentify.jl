@@ -145,8 +145,8 @@ function encode(graph, colored, detail = false) {
     const variants = [forward,reverse].flatMap(path =>
       exchanges.map(swap=>({code:paint(path.word,swap),path,swap})));
     const best = variants.reduce((a,b)=>b.code<a.code?b:a);
-    return detail ? {code:"CT1-"+best.code, spine:best.path.vertices, swap:best.swap,
-                     tokens:letters(best.path,best.swap)} : "CT1-"+best.code;
+    return detail ? {code:best.code, spine:best.path.vertices, swap:best.swap,
+                     tokens:letters(best.path,best.swap)} : best.code;
   }
   const links = new Map(), arms = new Map();
   for (const u of junctions) {
@@ -185,7 +185,7 @@ function encode(graph, colored, detail = false) {
     group(site,path,swap) + (i+1<path.length ? paint(links.get(site).get(path[i+1]).word,swap) : "")
   ).join("")})));
   const {path,swap,code} = variants.reduce((a,b)=>b.code<a.code?b:a);
-  if (!detail) return "CT1-" + code;
+  if (!detail) return code;
 
   const plain = text => ({text,edges:[]});
   function explainGroup(site, excluded) {
@@ -221,7 +221,7 @@ function encode(graph, colored, detail = false) {
     }
   }
   if (tokens.map(token=>token.text).join("")!==code) throw new Error("CT1 图示无法匹配编号。");
-  return {code:"CT1-"+code,spine,swap,tokens};
+  return {code,spine,swap,tokens};
 }
 
 export function identify(record) {

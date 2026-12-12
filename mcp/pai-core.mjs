@@ -44,8 +44,8 @@ export const PAI_EXAMPLES = [
   {
     id: "linear-ab",
     description: "Linear AB diblock copolymer with block fractions",
-    expected_topology: "CT1-AB",
-    expected_skeleton: "CT1-XX",
+    expected_topology: "AB",
+    expected_skeleton: "XX",
     input: {
       nodes: ["left", "junction", "right"],
       edges: [
@@ -57,15 +57,15 @@ export const PAI_EXAMPLES = [
   {
     id: "star-a2b",
     description: "3-arm miktoarm star (two A arms, one B arm)",
-    expected_topology: "CT1-(2A.B)",
-    expected_skeleton: "CT1-(3X)",
+    expected_topology: "(2A.B)",
+    expected_skeleton: "(3X)",
     input: "N1,N2,A,0.25\nN1,N3,A,0.25\nN1,N4,B,0.50",
   },
   {
     id: "branched-9-block",
     description: "Recursive 9-block tree with a branching side arm",
-    expected_topology: "CT1-(2A)A(B(2A))B(A.B)",
-    expected_skeleton: "CT1-(2X)X(X(2X))X(2X)",
+    expected_topology: "(2A)A(B(2A))B(A.B)",
+    expected_skeleton: "(2X)X(X(2X))X(2X)",
     input: {
       nodes: ["N1", "N2", "N3", "N4", "N5", "N6", "N7", "N8", "N9", "N10"],
       edges: [
@@ -84,8 +84,8 @@ export const PAI_EXAMPLES = [
   {
     id: "legacy-run-5922-yaml",
     description: "Legacy TAPD YAML configuration (database run 5922)",
-    expected_topology: "CT1-(2A)B(A.B)",
-    expected_skeleton: "CT1-(2X)X(2X)",
+    expected_topology: "(2A)B(A.B)",
+    expected_skeleton: "(2X)X(2X)",
     input: `system:
   components:
     - type: BCP
@@ -249,16 +249,16 @@ export function decodeCT1(code) {
     throw new Error("CT1 code must be a string.");
   }
   const str = code.trim();
-  if (!str.startsWith("CT1-") || str.length < 5) {
-    throw new Error("Invalid CT1 notation: must start with 'CT1-'.");
+  if (!str) {
+    throw new Error("Invalid CT1 notation: empty code.");
   }
-  const body = str.slice(4);
+  const body = str;
   const isSkeleton = body.includes("X");
   if (isSkeleton && (body.includes("A") || body.includes("B"))) {
     throw new Error("Invalid CT1 notation: cannot mix 'X' with 'A'/'B'.");
   }
   const alphabet = isSkeleton ? "X" : "AB";
-  const fullRe = new RegExp(`^CT1-[${alphabet}0-9().]+$`);
+  const fullRe = new RegExp(`^[${alphabet}0-9().]+$`);
   if (!fullRe.test(str)) {
     throw new Error("Invalid CT1 notation: contains unsupported characters.");
   }

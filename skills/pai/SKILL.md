@@ -12,7 +12,7 @@ Use this skill whenever the user needs canonical identification, equivalence com
 1. **Use `pai-mcp` tools first (when connected)**:
    - `pai_identify`: Identify one architecture (connection table, `nodes/edges` JSON, `blocks`, Polyorder `config.json`, TAPD `.yml`, or database `run_id`).
    - `pai_compare`: Check colored topology and uncolored skeleton equivalence of two architectures.
-   - `pai_decode`: Convert a `CT1-...` string back into explicit `nodes` and `edges` and check whether it is canonical.
+   - `pai_decode`: Convert a CT1 string such as `(2A)A(B(2A))B(A.B)` back into explicit `nodes` and `edges` and check whether it is canonical.
    - `pai_batch_identify`: Classify and deduplicate up to 200 architectures in one call.
    - Read `pai://ct1-spec` or `pai://examples` when explaining CT1 syntax or verifying edge cases.
 
@@ -24,9 +24,9 @@ Use this skill whenever the user needs canonical identification, equivalence com
    - **Installed Julia package** (`PolymerArchitectureIdentify`, which also exports the `PAI` alias):
      ```julia
      using PolymerArchitectureIdentify  # exports `PAI === PolymerArchitectureIdentify`
-     ct1(3, [(1, 2, 'A'), (2, 3, 'B')])                # "CT1-AB"
-     ct1(3, [(1, 2, 'A'), (2, 3, 'B')]; colored=false) # "CT1-XX"
-     decode("CT1-(2A)A(B(2A))B(A.B)")
+     ct1(3, [(1, 2, 'A'), (2, 3, 'B')])                # "AB"
+     ct1(3, [(1, 2, 'A'), (2, 3, 'B')]; colored=false) # "XX"
+     decode("(2A)A(B(2A))B(A.B)")
      ```
 
 3. **If neither MCP nor local files (`bin/pai.jl` / `PolymerArchitectureIdentify.jl`) exist — where to get PAI**:

@@ -121,7 +121,7 @@ function ct1(n::Int, edges::AbstractVector{Edge}; colored::Bool=true)
         _, word = corridor(graph, leaf, v, label)
         variants = (word, reverse(word))
         best = colored ? min(variants..., swap_ab(word), swap_ab(reverse(word))) : min(variants...)
-        return "CT1-" * best
+        return best
     end
     links = [Tuple{Int,String}[] for _ in 1:n]
     arms = [String[] for _ in 1:n]
@@ -135,8 +135,8 @@ function ct1(n::Int, edges::AbstractVector{Edge}; colored::Bool=true)
     end
     paths = longest_spines(links, junctions)
     colorings = colored ? (false, true) : (false,)
-    return "CT1-" * minimum(write_spine(links, arms, path, swap)
-                            for path in paths for swap in colorings)
+    return minimum(write_spine(links, arms, path, swap)
+                   for path in paths for swap in colorings)
 end
 
 """Normalize explicit vertex names to Julia indices before encoding."""
@@ -187,13 +187,13 @@ function decode(code::AbstractString)
     str = String(code)
     is_skeleton = occursin('X', str)
     alphabet = is_skeleton ? "X" : "AB"
-    full_re = Regex("^CT1-[$(alphabet)0-9().]+\$")
+    full_re = Regex("^[$(alphabet)0-9().]+\$")
     occursin(full_re, str) || throw(ArgumentError("invalid CT1 notation"))
 
     block_re = Regex("^[$(alphabet)]+\$")
     count_re = r"^[1-9][0-9]*$"
     tok_re = Regex("[$(alphabet)]+|[0-9]+|[().]")
-    tokens = [m.match for m in eachmatch(tok_re, str[5:end])]
+    tokens = [m.match for m in eachmatch(tok_re, str)]
     isempty(tokens) && throw(ArgumentError("invalid CT1 notation"))
 
     pos = 1

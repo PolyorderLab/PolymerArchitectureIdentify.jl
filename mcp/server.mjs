@@ -91,7 +91,7 @@ const TOOLS = [
   {
     name: "pai_decode",
     description:
-      "Decode a colored (A/B) or uncolored (X-only) CT1 string (e.g. 'CT1-(2A)A(B(2A))B(A.B)') back into an explicit connection table (nodes and edges), and report whether the input code is already canonical.",
+      "Decode a colored (A/B) or uncolored (X-only) CT1 string (e.g. '(2A)A(B(2A))B(A.B)') back into an explicit connection table (nodes and edges), and report whether the input code is already canonical.",
     annotations: {
       readOnlyHint: true,
       idempotentHint: true,
@@ -102,7 +102,7 @@ const TOOLS = [
       properties: {
         code: {
           type: "string",
-          description: "CT1 code starting with 'CT1-'.",
+          description: "CT1 code such as '(2A)A(B(2A))B(A.B)' or 'XX'.",
         },
       },
       required: ["code"],

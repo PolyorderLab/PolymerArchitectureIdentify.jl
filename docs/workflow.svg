@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 567" role="img" aria-labelledby="title desc">
   <title id="title">PAI: exact CT1 topology identification</title>
-  <desc id="desc">Five identification stages and a nine-block example. Blue edges are A, orange edges are B. The highlighted spine visits three junctions with arm groups (2A), (B(2A)) and (A.B), yielding CT1-(2A)A(B(2A))B(A.B).</desc>
+  <desc id="desc">Five identification stages and a nine-block example. Blue edges are A, orange edges are B. The highlighted spine visits three junctions with arm groups (2A), (B(2A)) and (A.B), yielding (2A)A(B(2A))B(A.B).</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0 0 L10 5 L0 10 Z" fill="#53647b"/>
@@ -65,7 +65,7 @@
     <text x="53" y="164">1</text><text x="110" y="164">2</text><text x="154" y="164" class="b-text">B</text>
     <text x="269" y="200">|E| = |V| − 1</text>
     <text x="765" y="139">B</text><text x="836" y="129">A</text><text x="836" y="177">A</text>
-    <text x="954" y="138">CT1-(2A.B)</text><text x="954" y="161">CT1-(A.2B)</text>
+    <text x="954" y="138">(2A.B)</text><text x="954" y="161">(A.2B)</text>
     <text x="734" y="205">B(2A)</text>
   </g>
   <g class="caption">
@@ -76,7 +76,6 @@
     <text x="950" y="201">Include global A/B swap</text><text x="950" y="221">Take lexicographic minimum</text>
   </g>
   <g class="name-code" text-anchor="middle">
-    <text x="112" y="337">CT1-</text>
     <text x="226" y="337" class="a-text">(2A)</text>
     <text x="388" y="337" class="a-text">A</text>
     <text x="550" y="337" class="b-text">(B(2A))</text>
@@ -108,6 +107,6 @@
   <g class="caption">
     <text x="85" y="490">A block</text><text x="172" y="490">B block</text><text x="269" y="490">Main spine</text>
     <text x="55" y="522">Uncolored</text>
-    <text x="129" y="522" class="code x-text">CT1-(2X)X(X(2X))X(2X)</text>
+    <text x="129" y="522" class="code x-text">(2X)X(X(2X))X(2X)</text>
   </g>
 </svg>

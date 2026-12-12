@@ -11,13 +11,13 @@ const SERVER_PATH = join(__dirname, "server.mjs");
 
 async function testDecodeUnit() {
   const cases = [
-    ["CT1-AB", 2, 0, false, true],
-    ["CT1-BA", 2, 0, false, false], // valid but non-canonical (canonical is CT1-AB)
-    ["CT1-XX", 2, 0, true, true],
-    ["CT1-(2A.B)", 3, 1, false, true],
-    ["CT1-(3X)", 3, 1, true, true],
-    ["CT1-(2A)A(B(2A))B(A.B)", 9, 4, false, true],
-    ["CT1-(2X)X(X(2X))X(2X)", 9, 4, true, true],
+    ["AB", 2, 0, false, true],
+    ["BA", 2, 0, false, false], // valid but non-canonical (canonical is AB)
+    ["XX", 2, 0, true, true],
+    ["(2A.B)", 3, 1, false, true],
+    ["(3X)", 3, 1, true, true],
+    ["(2A)A(B(2A))B(A.B)", 9, 4, false, true],
+    ["(2X)X(X(2X))X(2X)", 9, 4, true, true],
   ];
   for (const [code, blocks, junctions, isSkel, isCanon] of cases) {
     const out = decodeCT1(code);
@@ -28,10 +28,11 @@ async function testDecodeUnit() {
     assert.equal(out.nodes.length, blocks + 1, code);
     assert.equal(out.edges.length, blocks, code);
   }
-  assert.throws(() => decodeCT1("AB"), /CT1-/);
-  assert.throws(() => decodeCT1("CT1-AX"), /mix/);
-  assert.throws(() => decodeCT1("CT1-(999A)"), /maximum|1\.\.128/);
-  assert.throws(() => decodeCT1("CT1-(2A"), /Invalid CT1/);
+  assert.throws(() => decodeCT1("CT1-AB"), /unsupported characters/);
+  assert.throws(() => decodeCT1(""), /empty/);
+  assert.throws(() => decodeCT1("AX"), /mix/);
+  assert.throws(() => decodeCT1("(999A)"), /maximum|1\.\.128/);
+  assert.throws(() => decodeCT1("(2A"), /Invalid CT1/);
   console.log("PASS: decodeCT1 unit & round-trip checks");
 }
 
@@ -108,8 +109,8 @@ async function testStdioProtocol() {
       arguments: { input: yamlEx.input, id: "run-5922" },
     });
     assert.equal(idResp.result.isError, false);
-    assert.equal(idResp.result.structuredContent.topology_code, "CT1-(2A)B(A.B)");
-    assert.equal(idResp.result.structuredContent.skeleton_code, "CT1-(2X)X(2X)");
+    assert.equal(idResp.result.structuredContent.topology_code, "(2A)B(A.B)");
+    assert.equal(idResp.result.structuredContent.skeleton_code, "(2X)X(2X)");
     assert.equal(idResp.result.structuredContent.fractions.A, 0.25);
     assert.equal(idResp.result.structuredContent.fractions.B, 0.75);
 
@@ -129,7 +130,7 @@ async function testStdioProtocol() {
     // 3. Decode 9-block recursive tree
     const decResp = await client.request("tools/call", {
       name: "pai_decode",
-      arguments: { code: "CT1-(2A)A(B(2A))B(A.B)" },
+      arguments: { code: "(2A)A(B(2A))B(A.B)" },
     });
     assert.equal(decResp.result.isError, false);
     assert.equal(decResp.result.structuredContent.block_count, 9);
@@ -152,7 +153,7 @@ async function testStdioProtocol() {
     assert.equal(batch.summary.succeeded, 2);
     assert.equal(batch.summary.failed, 1);
     assert.equal(batch.summary.unique_topologies, 1);
-    assert.equal(batch.summary.topology_counts[0].code, "CT1-AB");
+    assert.equal(batch.summary.topology_counts[0].code, "AB");
     assert.equal(batch.summary.topology_counts[0].count, 2);
 
     // 5. Error handling returns isError=true without crashing server
@@ -192,7 +193,7 @@ async function testStdioProtocol() {
         arguments: { run_id: 5922 },
       });
       assert.equal(dbResp.result.isError, false, dbResp.result.content[0].text);
-      assert.equal(dbResp.result.structuredContent.topology_code, "CT1-(2A)B(A.B)");
+      assert.equal(dbResp.result.structuredContent.topology_code, "(2A)B(A.B)");
       console.log("PASS: live database run_id=5922 lookup via stdio MCP");
     }
   } finally {
@@ -257,7 +258,7 @@ async function testHttpProtocol() {
     });
     assert.equal(callResp.status, 200);
     const callJson = await callResp.json();
-    assert.equal(callJson.result.structuredContent.topology_code, "CT1-(2A)A(B(2A))B(A.B)");
+    assert.equal(callJson.result.structuredContent.topology_code, "(2A)A(B(2A))B(A.B)");
 
     const delResp = await fetch(`${url}/mcp`, {
       method: "DELETE",

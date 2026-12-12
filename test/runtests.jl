@@ -5,13 +5,13 @@ const ROOT = dirname(@__DIR__)
 
 @testset "PAI CT1" begin
     @test PAI === PolymerArchitectureIdentify
-    @test ct1(3, read_edges("1,2,A;2,3,B")) == "CT1-AB"
-    @test ct1(3, read_edges("1,2,A;2,3,B"); colored=false) == "CT1-XX"
+    @test ct1(3, read_edges("1,2,A;2,3,B")) == "AB"
+    @test ct1(3, read_edges("1,2,A;2,3,B"); colored=false) == "XX"
     @test ct1(["left", "joint", "right"],
-              [("left", "joint", "A"), ("joint", "right", "B")]) == "CT1-AB"
+              [("left", "joint", "A"), ("joint", "right", "B")]) == "AB"
     edges = [(2, 1, 'A'), (1, 8, 'B'), (1, 5, 'B'), (2, 3, 'A'), (2, 4, 'A'),
              (8, 9, 'A'), (8, 10, 'B'), (5, 6, 'A'), (5, 7, 'A')]
-    @test ct1(10, edges) == "CT1-(2A)A(B(2A))B(A.B)"
+    @test ct1(10, edges) == "(2A)A(B(2A))B(A.B)"
     swapped = [(11 - v, 11 - u, c == 'A' ? 'B' : 'A') for (u, v, c) in reverse(edges)]
     @test ct1(10, swapped) == ct1(10, edges)
     @test ct1(10, swapped; colored=false) == ct1(10, edges; colored=false)
@@ -20,30 +20,32 @@ const ROOT = dirname(@__DIR__)
 end
 
 @testset "PAI Decode & Round-Trip" begin
-    code = "CT1-(2A)A(B(2A))B(A.B)"
+    code = "(2A)A(B(2A))B(A.B)"
     nodes, edges = decode(code)
     @test length(nodes) == 10
     @test ct1(nodes, edges) == code
     @test ct1(length(nodes), edges) == code
     skel = ct1(nodes, edges; colored=false)
-    @test skel == "CT1-(2X)X(X(2X))X(2X)"
+    @test skel == "(2X)X(X(2X))X(2X)"
     snodes, sedges = decode(skel)
     @test ct1(snodes, sedges; colored=false) == skel
 
-    lnodes, ledges = decode("CT1-AB")
+    lnodes, ledges = decode("AB")
     @test lnodes == [1, 2, 3]
     @test ledges == [(1, 2, 'A'), (2, 3, 'B')]
-    @test ct1(lnodes, ledges) == "CT1-AB"
+    @test ct1(lnodes, ledges) == "AB"
 
-    @test_throws ArgumentError decode("CT1-AX")
-    @test_throws ArgumentError decode("CT1-0A")
+    @test_throws ArgumentError decode("AX")
+    @test_throws ArgumentError decode("0A")
+    @test_throws ArgumentError decode("CT1-AB")   # the legacy prefix is no longer part of the code
+    @test_throws ArgumentError decode("")
     @test_throws ArgumentError decode("BAD-AB")
 end
 
 @testset "PAI Adapters & Identify" begin
     blocks = [Dict("segment" => "A", "ends" => [1]),
               Dict("segment" => "B", "ends" => [1])]
-    @test identify(Dict("blocks" => blocks))["topology_code"] == "CT1-AB"
+    @test identify(Dict("blocks" => blocks))["topology_code"] == "AB"
 
     mixed = [Dict("segment" => "A", "ends" => [1]),
              Dict("segment" => "B", "ends" => ["1"])]
@@ -53,13 +55,13 @@ end
     branched_path = joinpath(ROOT, "examples", "branched-ab.json")
     linear_res = identify(PAI.MiniJSON.parse_json(read(linear_path, String)))
     @test linear_res["id"] == "linear-ab"
-    @test linear_res["topology_code"] == "CT1-AB"
-    @test linear_res["skeleton_code"] == "CT1-XX"
+    @test linear_res["topology_code"] == "AB"
+    @test linear_res["skeleton_code"] == "XX"
 
     branched_res = identify(PAI.MiniJSON.parse_json(read(branched_path, String)))
     @test branched_res["id"] == "branched-ab"
-    @test branched_res["topology_code"] == "CT1-(2A)A(B(2A))B(A.B)"
-    @test branched_res["skeleton_code"] == "CT1-(2X)X(X(2X))X(2X)"
+    @test branched_res["topology_code"] == "(2A)A(B(2A))B(A.B)"
+    @test branched_res["skeleton_code"] == "(2X)X(X(2X))X(2X)"
 end
 
 @testset "PAI CLI" begin
@@ -70,14 +72,14 @@ end
     err = IOBuffer()
     @test PAI.run_cli(["identify", branched_path]; stdout_io=out, stderr_io=err) == 0
     parsed = PAI.MiniJSON.parse_json(String(take!(out)))
-    @test parsed["topology_code"] == "CT1-(2A)A(B(2A))B(A.B)"
+    @test parsed["topology_code"] == "(2A)A(B(2A))B(A.B)"
     @test isempty(String(take!(err)))
 
     # stdin identify
     stdin_buf = IOBuffer(read(linear_path, String))
     @test PAI.run_cli(["identify", "-"]; stdin_io=stdin_buf, stdout_io=out, stderr_io=err) == 0
     parsed_stdin = PAI.MiniJSON.parse_json(String(take!(out)))
-    @test parsed_stdin["topology_code"] == "CT1-AB"
+    @test parsed_stdin["topology_code"] == "AB"
 
     # compare
     @test PAI.run_cli(["compare", linear_path, branched_path]; stdout_io=out, stderr_io=err) == 0
@@ -86,13 +88,13 @@ end
     @test cmp_res["same_skeleton"] == false
 
     # decode
-    @test PAI.run_cli(["decode", "CT1-AB"]; stdout_io=out, stderr_io=err) == 0
+    @test PAI.run_cli(["decode", "AB"]; stdout_io=out, stderr_io=err) == 0
     dec_res = PAI.MiniJSON.parse_json(String(take!(out)))
     @test dec_res["nodes"] == [1, 2, 3]
     @test dec_res["edges"] == Any[Any[1, 2, "A"], Any[2, 3, "B"]]
 
     # invalid code returns exit code 2
-    @test PAI.run_cli(["decode", "CT1-AX"]; stdout_io=out, stderr_io=err) == 2
+    @test PAI.run_cli(["decode", "AX"]; stdout_io=out, stderr_io=err) == 2
     @test occursin("pai:", String(take!(err)))
 end
 
@@ -107,26 +109,26 @@ catch e
 end
 
 @testset "decode rejects non-canonical or invalid CT1" begin
-    for (bad, canonical) in [("CT1-(A)A(A)", "CT1-AAA"),       # two-way \"junctions\"
-                             ("CT1-(A)", "CT1-A"),
-                             ("CT1-(A.B)", "CT1-AB"),
-                             ("CT1-(B.A)", "CT1-AB"),
-                             ("CT1-(A.A.B)", "CT1-(2A.B)"),    # uncompressed multiplicity
-                             ("CT1-(1A.B)", "CT1-AB"),         # explicit count 1
-                             ("CT1-(3B)A(2A)", "CT1-(2A)A(3B)"),  # wrong spine direction
-                             ("CT1-(2B)B(3A)", "CT1-(2A)A(3B)"),  # not the A/B-swap minimum
-                             ("CT1-BA", "CT1-AB"),
-                             ("CT1-(2A.B(A))", "CT1-(2A.BA)"),
-                             ("CT1-(X.2X)", "CT1-(3X)")]
+    for (bad, canonical) in [("(A)A(A)", "AAA"),       # two-way \"junctions\"
+                             ("(A)", "A"),
+                             ("(A.B)", "AB"),
+                             ("(B.A)", "AB"),
+                             ("(A.A.B)", "(2A.B)"),    # uncompressed multiplicity
+                             ("(1A.B)", "AB"),         # explicit count 1
+                             ("(3B)A(2A)", "(2A)A(3B)"),  # wrong spine direction
+                             ("(2B)B(3A)", "(2A)A(3B)"),  # not the A/B-swap minimum
+                             ("BA", "AB"),
+                             ("(2A.B(A))", "(2A.BA)"),
+                             ("(X.2X)", "(3X)")]
         @test_throws ArgumentError decode(bad)
-        @test occursin(canonical, errmsg(() -> decode(bad)))
+        @test endswith(errmsg(() -> decode(bad)), "canonical form is $(canonical)")
     end
-    for good in ["CT1-AA", "CT1-A", "CT1-(2A)A(3B)", "CT1-(3X)", "CT1-(2X)X(X(2X))X(2X)"]
+    for good in ["AA", "A", "(2A)A(3B)", "(3X)", "(2X)X(X(2X))X(2X)"]
         n, e = decode(good)
         @test ct1(n, e; colored=!occursin('X', good)) == good
     end
     out = IOBuffer(); err = IOBuffer()
-    @test PAI.run_cli(["decode", "CT1-(A)A(A)"]; stdout_io=out, stderr_io=err) == 2
+    @test PAI.run_cli(["decode", "(A)A(A)"]; stdout_io=out, stderr_io=err) == 2
     @test occursin("non-canonical", String(take!(err)))
 end
 
@@ -209,7 +211,7 @@ end
     branched_path = joinpath(ROOT, "examples", "branched-ab.json")
     record = identify(PAI.MiniJSON.parse_json(read(branched_path, String)))
     @test collect(keys(record)) == ["id", "topology_code", "skeleton_code"]
-    @test record["topology_code"] == "CT1-(2A)A(B(2A))B(A.B)"
+    @test record["topology_code"] == "(2A)A(B(2A))B(A.B)"
 
     keys_in(json) = [m.captures[1] for m in eachmatch(r"^  \"([a-z_]+)\":"m, json)]
     out = IOBuffer(); err = IOBuffer()
@@ -217,7 +219,7 @@ end
     @test keys_in(String(take!(out))) == ["id", "topology_code", "skeleton_code"]
     @test PAI.run_cli(["compare", branched_path, branched_path]; stdout_io=out, stderr_io=err) == 0
     @test keys_in(String(take!(out))) == ["same_topology", "same_skeleton", "left", "right"]
-    @test PAI.run_cli(["decode", "CT1-AB"]; stdout_io=out, stderr_io=err) == 0
+    @test PAI.run_cli(["decode", "AB"]; stdout_io=out, stderr_io=err) == 0
     @test keys_in(String(take!(out))) == ["nodes", "edges"]
 
     diblock = "{\"blocks\":[{\"segment\":\"A\",\"ends\":[1]},{\"segment\":\"B\",\"ends\":[1]}]}"
@@ -226,7 +228,7 @@ end
     @test occursin("at most one input from stdin", String(take!(err)))
     @test PAI.run_cli(["compare", "-", branched_path]; stdin_io=IOBuffer(diblock),
                       stdout_io=out, stderr_io=err) == 0
-    @test PAI.MiniJSON.parse_json(String(take!(out)))["left"]["topology_code"] == "CT1-AB"
+    @test PAI.MiniJSON.parse_json(String(take!(out)))["left"]["topology_code"] == "AB"
 end
 
 @testset "read_edges and input validation" begin
@@ -237,14 +239,14 @@ end
     @test_throws ArgumentError read_edges("1,x,A")
     @test_throws ArgumentError read_edges("1,2,AB")
 
-    @test ct1(3, Any[(1, 2, 'A'), (2, 3, 'B')]) == "CT1-AB"
-    @test ct1(Int32(3), [(1, 2, "A"), (2, 3, "B")]) == "CT1-AB"
+    @test ct1(3, Any[(1, 2, 'A'), (2, 3, 'B')]) == "AB"
+    @test ct1(Int32(3), [(1, 2, "A"), (2, 3, "B")]) == "AB"
     @test_throws ArgumentError ct1(true, Any[(1, 2, 'A')])
     @test occursin("unknown node", errmsg(() -> ct1(["x", "y", "z"], [("x", "q", "A"), ("y", "z", "B")])))
     @test_throws ArgumentError ct1(["x", "y"], [1])
 
     diblock = [Dict("segment" => "A", "ends" => [1]), Dict("segment" => "B", "ends" => [1])]
-    @test identify(Dict("blocks" => diblock, "node_count" => 3))["topology_code"] == "CT1-AB"
+    @test identify(Dict("blocks" => diblock, "node_count" => 3))["topology_code"] == "AB"
     @test_throws ArgumentError identify(Dict("blocks" => diblock, "node_count" => "3"))
     @test_throws ArgumentError identify(Dict("blocks" => diblock, "node_count" => true))
     @test_throws ArgumentError identify(Dict("blocks" => diblock, "node_count" => 4))

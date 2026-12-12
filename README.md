@@ -31,7 +31,7 @@ On Windows PowerShell or Command Prompt, use `.\bin\pai.cmd` (or add `bin/` to `
 ```sh
 pai identify examples/linear-ab.json
 pai compare examples/linear-ab.json examples/branched-ab.json
-pai decode "CT1-(2A)A(B(2A))B(A.B)"
+pai decode "(2A)A(B(2A))B(A.B)"
 ```
 
 `identify` accepts one JSON object or an array of objects. Use `pai identify -` to read JSON from standard input. `compare` returns equality separately for the colored topology and uncolored skeleton.
@@ -44,7 +44,7 @@ pai decode "CT1-(2A)A(B(2A))B(A.B)"
 }
 ```
 
-The example yields `CT1-AB` and `CT1-XX`. Alternatively, a `blocks` array may use explicit `u`, `v`, `species` fields or named `ends` and a `segment` field. Identical junction names share a vertex. Each omitted end creates a distinct free end. See [the branched example](examples/branched-ab.json).
+The example yields `AB` and `XX`. Alternatively, a `blocks` array may use explicit `u`, `v`, `species` fields or named `ends` and a `segment` field. Identical junction names share a vertex. Each omitted end creates a distinct free end. See [the branched example](examples/branched-ab.json).
 
 ### Julia API
 
@@ -58,9 +58,9 @@ using PolymerArchitectureIdentify
 # or use `import PolymerArchitectureIdentify as PAI`.
 
 blocks = [(1, 2, 'A'), (2, 3, 'B')]
-ct1(3, blocks)                # CT1-AB
-ct1(3, blocks; colored=false) # CT1-XX
-decoded_nodes, decoded_edges = decode("CT1-AB")
+ct1(3, blocks)                # AB
+ct1(3, blocks; colored=false) # XX
+decoded_nodes, decoded_edges = decode("AB")
 ```
 
 To use `PolymerArchitectureIdentify` from another Julia project or your default Julia environment, install it via `Pkg.add("PolymerArchitectureIdentify")` (or develop a local checkout with `Pkg.develop(path="/path/to/PAI")`). The Julia API accepts one-based integer endpoints, a vector of explicit endpoint labels with a connection table, or block records via `from_blocks` and `identify`.
@@ -108,9 +108,9 @@ Equality of complete CT1 strings is the identification rule. The uncolored mode 
 
 | Architecture | Colored CT1 | Uncolored CT1 |
 | --- | --- | --- |
-| Linear AB | `CT1-AB` | `CT1-XX` |
-| Star with two A arms and one B arm | `CT1-(2A.B)` | `CT1-(3X)` |
-| Recursive nine-block tree | `CT1-(2A)A(B(2A))B(A.B)` | `CT1-(2X)X(X(2X))X(2X)` |
+| Linear AB | `AB` | `XX` |
+| Star with two A arms and one B arm | `(2A.B)` | `(3X)` |
+| Recursive nine-block tree | `(2A)A(B(2A))B(A.B)` | `(2X)X(X(2X))X(2X)` |
 
 In the last example, the main chain passes through three junctions. Its two connecting blocks are A and B. The middle junction has a B arm that splits into two A arms. Compare `(2A)` (two separate A arms) with `(AA)` (a single arm with two consecutive A blocks).
 

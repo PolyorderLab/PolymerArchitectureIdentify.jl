@@ -84,7 +84,7 @@ export function renderTopology(container, codeLine, trace, graph, activeLabel) {
     svg.append(dot);
   }
   container.replaceChildren(svg);
-  codeLine.replaceChildren(document.createTextNode("CT1-"));
+  codeLine.replaceChildren();
   const edgeLetters=new Map();
   let selected, selectedFromGraph;
   function clear() {

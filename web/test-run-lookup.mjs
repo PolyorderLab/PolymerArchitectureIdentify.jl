@@ -35,7 +35,7 @@ function request(id) {
   get("run-id").value=String(id);
   return get("recognize-run").events.submit(submit);
 }
-const expected={5922:"CT1-(2A)B(A.B)",30238:"CT1-(2A.AB.B)"};
+const expected={5922:"(2A)B(A.B)",30238:"(2A.AB.B)"};
 const stalled=request(321);
 for (const record of records) {
   const task=request(record.id);
@@ -43,7 +43,7 @@ for (const record of records) {
   pending.at(-1).resolve({ok:true,json:async()=>record});
   await task;
   assert.equal(get("topology").textContent,expected[record.id]);
-  assert.match(get("skeleton").textContent,/^CT1-.*X/);
+  assert.match(get("skeleton").textContent,/^[X0-9().]+$/);
   assert.match(get("fraction-summary").textContent,/合计 1/);
   assert.equal(get("run-record").href,"/api/runs/"+record.id);
   assert.equal(get("results").hidden,false);
@@ -61,6 +61,6 @@ assert.match(get("status").textContent,/未找到/);
 assert.equal(get("results").hidden,true);
 get("blocks").value="0,1,A\n1,2,B";
 get("recognize").events.submit(submit);
-assert.equal(get("topology").textContent,"CT1-AB");
+assert.equal(get("topology").textContent,"AB");
 assert.equal(get("run-source").hidden,true);
 console.log(`Run lookup scenarios passed for ${records.map(r=>r.id).join(", ")}`);
