@@ -1,6 +1,34 @@
 module MiniJSON
 
-export parse_json, to_json
+export parse_json, to_json, OrderedDict
+
+"""Minimal insertion-ordered dictionary so JSON output keeps a stable field order."""
+struct OrderedDict{K,V} <: AbstractDict{K,V}
+    keys::Vector{K}
+    vals::Dict{K,V}
+end
+OrderedDict{K,V}() where {K,V} = OrderedDict{K,V}(K[], Dict{K,V}())
+function OrderedDict{K,V}(pairs::Pair...) where {K,V}
+    d = OrderedDict{K,V}()
+    for (k, v) in pairs
+        d[k] = v
+    end
+    return d
+end
+Base.length(d::OrderedDict) = length(d.keys)
+Base.haskey(d::OrderedDict, k) = haskey(d.vals, k)
+Base.get(d::OrderedDict, k, default) = get(d.vals, k, default)
+Base.getindex(d::OrderedDict, k) = d.vals[k]
+function Base.setindex!(d::OrderedDict, v, k)
+    haskey(d.vals, k) || push!(d.keys, k)
+    d.vals[k] = v
+    return d
+end
+function Base.iterate(d::OrderedDict, i::Int=1)
+    i > length(d.keys) && return nothing
+    k = d.keys[i]
+    return (k => d.vals[k], i + 1)
+end
 
 mutable struct Parser
     bytes::Vector{UInt8}
@@ -17,6 +45,21 @@ function _skip_ws!(p::Parser)
             break
         end
     end
+end
+
+function _hex4(p::Parser)
+    p.pos + 3 <= length(p.bytes) || throw(ArgumentError("invalid unicode escape"))
+    code = UInt32(0)
+    for k in 0:3
+        b = p.bytes[p.pos + k]
+        digit = 0x30 <= b <= 0x39 ? b - 0x30 :
+                0x61 <= b <= 0x66 ? b - 0x57 :
+                0x41 <= b <= 0x46 ? b - 0x37 :
+                throw(ArgumentError("invalid unicode escape"))
+        code = (code << 4) | digit
+    end
+    p.pos += 4
+    return code
 end
 
 function _parse_string!(p::Parser)
@@ -50,18 +93,17 @@ function _parse_string!(p::Parser)
             elseif esc == 0x74
                 write(buf, '\t')
             elseif esc == 0x75 # \uXXXX
-                p.pos + 3 <= n || throw(ArgumentError("invalid unicode escape"))
-                hex = String(p.bytes[p.pos:(p.pos + 3)])
-                code = parse(UInt32, hex; base=16)
-                p.pos += 4
+                code = _hex4(p)
                 if 0xD800 <= code <= 0xDBFF
-                    # surrogate pair
-                    (p.pos + 5 <= n && p.bytes[p.pos] == 0x5c && p.bytes[p.pos + 1] == 0x75) ||
+                    # surrogate pair: a high surrogate must be followed by \u + low surrogate
+                    (p.pos + 1 <= n && p.bytes[p.pos] == 0x5c && p.bytes[p.pos + 1] == 0x75) ||
                         throw(ArgumentError("invalid surrogate pair"))
-                    hex2 = String(p.bytes[(p.pos + 2):(p.pos + 5)])
-                    low = parse(UInt32, hex2; base=16)
-                    p.pos += 6
+                    p.pos += 2
+                    low = _hex4(p)
+                    0xDC00 <= low <= 0xDFFF || throw(ArgumentError("invalid surrogate pair"))
                     code = 0x10000 + ((code - 0xD800) << 10) + (low - 0xDC00)
+                elseif 0xDC00 <= code <= 0xDFFF
+                    throw(ArgumentError("unpaired low surrogate in JSON string"))
                 end
                 write(buf, Char(code))
             else
@@ -89,6 +131,8 @@ function _parse_number!(p::Parser)
         p.pos += 1
     end
     p.pos > digits_start || throw(ArgumentError("invalid JSON number"))
+    (p.bytes[digits_start] == 0x30 && p.pos - digits_start > 1) &&
+        throw(ArgumentError("leading zeros are not allowed in JSON numbers"))
     if p.pos <= n && p.bytes[p.pos] == 0x2e # '.'
         is_float = true
         p.pos += 1
@@ -111,7 +155,10 @@ function _parse_number!(p::Parser)
         p.pos > exp_start || throw(ArgumentError("invalid JSON exponent"))
     end
     raw = String(p.bytes[start:(p.pos - 1)])
-    return is_float ? parse(Float64, raw) : parse(Int, raw)
+    is_float && return parse(Float64, raw)
+    value = tryparse(Int, raw)
+    value === nothing && throw(ArgumentError("JSON integer out of range: $(raw)"))
+    return value
 end
 
 function _parse_array!(p::Parser)

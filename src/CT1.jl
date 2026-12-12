@@ -149,9 +149,11 @@ function ct1(nodes::AbstractVector, edges; colored::Bool=true)
         haskey(indices, key) && throw(ArgumentError("duplicate vertex name"))
         indices[key] = i
     end
+    edges isa Union{AbstractVector,Tuple} ||
+        throw(ArgumentError("edges must be a list of blocks"))
     blocks = Edge[]
     for edge in edges
-        (length(edge) == 3 || length(edge) == 4) ||
+        edge isa Union{AbstractVector,Tuple} && (length(edge) == 3 || length(edge) == 4) ||
             throw(ArgumentError("expected a block (u, v, species[, length])"))
         u, v, species = edge[1], edge[2], edge[3]
         (!(u isa Bool) && (u isa Integer || u isa AbstractString)) &&
@@ -160,6 +162,7 @@ function ct1(nodes::AbstractVector, edges; colored::Bool=true)
         ukey = u isa Integer ? Int(u) : String(u)
         vkey = v isa Integer ? Int(v) : String(v)
         i, j = get(indices, ukey, 0), get(indices, vkey, 0)
+        (i == 0 || j == 0) && throw(ArgumentError("edge refers to an unknown node ID"))
         if species isa AbstractString
             !isempty(strip(species)) || throw(ArgumentError("species must be a nonempty string"))
             label = colored ? (length(species) == 1 ? first(species) : throw(ArgumentError("expected A/B"))) : 'X'
@@ -171,6 +174,12 @@ function ct1(nodes::AbstractVector, edges; colored::Bool=true)
         push!(blocks, (i, j, label))
     end
     return ct1(length(nodes), blocks; colored)
+end
+
+"""Encode a tree on 1:n whose blocks are not (yet) typed as `Edge`."""
+function ct1(n::Integer, edges::AbstractVector; colored::Bool=true)
+    n isa Bool && throw(ArgumentError("node count must be an integer"))
+    return ct1(collect(1:Int(n)), edges; colored)
 end
 
 """Recover connectivity and CT1 edge labels, including X for skeletons."""
@@ -254,15 +263,33 @@ function decode(code::AbstractString)
         end
     end
     peek() === nothing || throw(ArgumentError("unexpected trailing CT1 data"))
-    return collect(1:(length(edges) + 1)), edges
+    nodes = collect(1:(length(edges) + 1))
+    # Reject syntactically valid but non-canonical spellings, e.g. a two-way
+    # "junction" (A)A(A), unsorted arms (B.A), or an explicit count 1A.
+    canonical = ct1(length(nodes), edges; colored=!is_skeleton)
+    canonical == str ||
+        throw(ArgumentError("non-canonical CT1 notation; canonical form is $(canonical)"))
+    return nodes, edges
 end
 
-"""Parse a semicolon-separated line of u,v,species block records."""
-function read_edges(text)
+"""Parse a semicolon-separated line of u,v,species block records.
+
+Whitespace around fields and empty records (e.g. a trailing `;`) are ignored.
+"""
+function read_edges(text::AbstractString)
     edges = Edge[]
     for record in split(text, ';')
-        u, v, label = split(record, ',')
-        push!(edges, (parse(Int, u), parse(Int, v), only(label)))
+        isempty(strip(record)) && continue
+        fields = strip.(split(record, ','))
+        length(fields) == 3 ||
+            throw(ArgumentError("expected a block record u,v,species; got \"$(strip(record))\""))
+        u = tryparse(Int, fields[1])
+        v = tryparse(Int, fields[2])
+        (u === nothing || v === nothing) &&
+            throw(ArgumentError("block endpoints must be integers; got \"$(strip(record))\""))
+        length(fields[3]) == 1 ||
+            throw(ArgumentError("species must be a single character; got \"$(fields[3])\""))
+        push!(edges, (u, v, only(fields[3])))
     end
     return edges
 end

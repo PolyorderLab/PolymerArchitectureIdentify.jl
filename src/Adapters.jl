@@ -8,10 +8,17 @@ function _key(record::AbstractDict, name::String)
     elseif haskey(record, Symbol(name))
         return record[Symbol(name)]
     end
-    throw(KeyError(name))
+    throw(ArgumentError("block is missing required field \"$(name)\""))
 end
 
 _has(record::AbstractDict, name::String) = haskey(record, name) || haskey(record, Symbol(name))
+
+function _node_count(value)
+    value === nothing && return nothing
+    (value isa Integer && !(value isa Bool) && value >= 2) ||
+        throw(ArgumentError("node_count must be an integer >= 2"))
+    return Int(value)
+end
 
 """Return (nodes, edges) for one chain. Each missing end is a distinct free tip.
 
@@ -20,6 +27,9 @@ Explicit records use `u`/`v`/`species`. Polyorder records use `ends`/`segment`;
 Integer `1` and string `"1"` are distinct junction IDs.
 """
 function from_blocks(blocks; node_count=nothing)
+    blocks isa Union{AbstractVector,Tuple} ||
+        throw(ArgumentError("blocks must be a list of block records"))
+    declared = _node_count(node_count)
     records = collect(blocks)
     isempty(records) && throw(ArgumentError("A chain must contain at least one block"))
 
@@ -51,8 +61,8 @@ function from_blocks(blocks; node_count=nothing)
                 end
             end
         end
-        if node_count !== nothing
-            (Set(nodes) == Set(1:Int(node_count))) ||
+        if declared !== nothing
+            (Set(nodes) == Set(1:declared)) ||
                 throw(ArgumentError("Declared one-based nodes disagree with edge endpoints"))
         end
         return nodes, edges
@@ -84,7 +94,7 @@ function from_blocks(blocks; node_count=nothing)
         end
         push!(edges, (pair[1], pair[2], _key(block, "segment")))
     end
-    if node_count !== nothing && count != Int(node_count)
+    if declared !== nothing && count != declared
         throw(ArgumentError("Declared node count disagrees with expanded endpoints"))
     end
     return collect(1:count), edges
