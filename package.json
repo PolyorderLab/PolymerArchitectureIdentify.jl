@@ -33,6 +33,6 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/PolyorderLab/PAI.git"
+    "url": "https://github.com/PolyorderLab/PolymerArchitectureIdentify.jl.git"
   }
 }

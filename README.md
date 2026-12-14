@@ -1,4 +1,4 @@
-# PAI · Polymer Architecture Identify
+# PolymerArchitectureIdentify.jl (PAI)
 
 PAI identifies block-copolymer connectivity from a connection table. It generates a readable **CT1** code for an A/B architecture and an **X-only CT1** code for its uncolored skeleton. Both codes apply to connected, acyclic single-chain architectures, including recursively branched trees.
 
@@ -12,14 +12,14 @@ PAI is distributed as the native Julia package **`PolymerArchitectureIdentify`**
 using Pkg
 Pkg.add("PolymerArchitectureIdentify")
 # Or directly from GitHub before registration:
-# Pkg.add(url="https://github.com/PolyorderLab/PAI.git")
+# Pkg.add(url="https://github.com/PolyorderLab/PolymerArchitectureIdentify.jl.git")
 ```
 
 To develop locally or run the `pai` CLI from a checkout:
 
 ```sh
-git clone https://github.com/PolyorderLab/PAI.git
-cd PAI
+git clone https://github.com/PolyorderLab/PolymerArchitectureIdentify.jl.git
+cd PolymerArchitectureIdentify.jl
 julia -e 'using Pkg; Pkg.develop(path=pwd())'
 ./bin/pai identify examples/branched-ab.json
 ```
@@ -63,7 +63,7 @@ ct1(3, blocks; colored=false) # XX
 decoded_nodes, decoded_edges = decode("AB")
 ```
 
-To use `PolymerArchitectureIdentify` from another Julia project or your default Julia environment, install it via `Pkg.add("PolymerArchitectureIdentify")` (or develop a local checkout with `Pkg.develop(path="/path/to/PAI")`). The Julia API accepts one-based integer endpoints, a vector of explicit endpoint labels with a connection table, or block records via `from_blocks` and `identify`.
+To use `PolymerArchitectureIdentify` from another Julia project or your default Julia environment, install it via `Pkg.add("PolymerArchitectureIdentify")` (or develop a local checkout with `Pkg.develop(path="/path/to/PolymerArchitectureIdentify.jl")`). The Julia API accepts one-based integer endpoints, a vector of explicit endpoint labels with a connection table, or block records via `from_blocks` and `identify`.
 
 ## Browser tool
 

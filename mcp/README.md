@@ -1,4 +1,4 @@
-# PAI MCP Server
+# PolymerArchitectureIdentify.jl (PAI) MCP Server
 
 Zero-dependency **Model Context Protocol (MCP)** server for **PAI (Polymer Architecture Identify)**, built directly on top of the repository's verified CT1 engine ([`web/ct1.mjs`](../web/ct1.mjs)) with a faithful JavaScript port of `PAI.CT1.decode` ([`src/CT1.jl`](../src/CT1.jl)).
 
@@ -47,7 +47,7 @@ POLYORDER_API_BASE=http://<workbench-host>:8768 node mcp/test-mcp.mjs --live-db
   "mcpServers": {
     "pai": {
       "command": "node",
-      "args": ["/absolute/path/to/PAI/mcp/server.mjs"],
+      "args": ["/absolute/path/to/PolymerArchitectureIdentify.jl/mcp/server.mjs"],
       "env": {
         "POLYORDER_API_BASE": "http://<workbench-host>:8768"
       }
@@ -61,7 +61,7 @@ POLYORDER_API_BASE=http://<workbench-host>:8768 node mcp/test-mcp.mjs --live-db
 ```toml
 [mcp_servers.pai]
 command = "node"
-args = ["/absolute/path/to/PAI/mcp/server.mjs"]
+args = ["/absolute/path/to/PolymerArchitectureIdentify.jl/mcp/server.mjs"]
 
 [mcp_servers.pai.env]
 POLYORDER_API_BASE = "http://<workbench-host>:8768"

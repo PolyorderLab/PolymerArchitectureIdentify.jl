@@ -3,7 +3,7 @@ name: pai
 description: Identify, compare, decode, and batch-classify A/B block copolymer architectures using PAI (CT1 colored topology and X-only skeleton notation). Use when working with polymer connection tables, Polymer.jl blocks, Polyorder config.json, TAPD config.yml, CT1 codes, or lab database Run IDs.
 ---
 
-# PAI · Polymer Architecture Identify Skill
+# PolymerArchitectureIdentify.jl (PAI) · Polymer Architecture Identify Skill
 
 Use this skill whenever the user needs canonical identification, equivalence comparison, decoding, or batch deduplication of connected, acyclic single-chain A/B block copolymer architectures.
 
@@ -29,18 +29,18 @@ Use this skill whenever the user needs canonical identification, equivalence com
      decode("(2A)A(B(2A))B(A.B)")
      ```
 
-3. **If neither MCP nor local files (`bin/pai.jl` / `PolymerArchitectureIdentify.jl`) exist — where to get PAI**:
-   PAI is published as the zero-dependency Julia 1.10+ package **`PolymerArchitectureIdentify`** (alias `PAI`) and also ships a zero-dependency Node.js 20+ JS/MCP engine at **`https://github.com/PolyorderLab/PAI.git`**.
+3. **If neither MCP nor local files (`bin/pai.jl` / `src/PolymerArchitectureIdentify.jl`) exist — where to get PolymerArchitectureIdentify.jl**:
+   PAI is published as the zero-dependency Julia 1.10+ package **`PolymerArchitectureIdentify.jl`** (module `PolymerArchitectureIdentify`, alias `PAI`) and also ships a zero-dependency Node.js 20+ JS/MCP engine at **`https://github.com/PolyorderLab/PolymerArchitectureIdentify.jl.git`**.
    - **Option A — Install in Julia**:
      ```sh
      julia -e 'using Pkg; Pkg.add("PolymerArchitectureIdentify")'
      # Or directly from GitHub:
-     julia -e 'using Pkg; Pkg.add(url="https://github.com/PolyorderLab/PAI.git")'
+     julia -e 'using Pkg; Pkg.add(url="https://github.com/PolyorderLab/PolymerArchitectureIdentify.jl.git")'
      ```
    - **Option B — Clone the repository** (gives you `bin/pai.jl`, `bin/pai`, `mcp/server.mjs`, and `web/ct1.mjs`):
      ```sh
-     git clone https://github.com/PolyorderLab/PAI.git
-     cd PAI
+     git clone https://github.com/PolyorderLab/PolymerArchitectureIdentify.jl.git
+     cd PolymerArchitectureIdentify.jl
      # Run with Julia (>= 1.10):
      julia --project=. bin/pai.jl identify examples/branched-ab.json
      # Or register in your default Julia environment:
