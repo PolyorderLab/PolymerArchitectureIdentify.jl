@@ -1,6 +1,6 @@
 ---
 name: pai
-description: Identify, compare, decode, and batch-classify A/B block copolymer architectures using PAI (CT1 colored topology and X-only skeleton notation). Use when working with polymer connection tables, Polymer.jl blocks, Polyorder config.json, TAPD config.yml, CT1 codes, or lab database Run IDs.
+description: Identify, compare, decode, and batch-classify A/B block copolymer architectures using PolymerArchitectureIdentify.jl (PAI, CT1 colored topology and X-only skeleton notation). Use when working with polymer connection tables, Polymer.jl blocks, Polyorder config.json, TAPD config.yml, CT1 codes, or lab database Run IDs.
 ---
 
 # PolymerArchitectureIdentify.jl (PAI) · Polymer Architecture Identify Skill

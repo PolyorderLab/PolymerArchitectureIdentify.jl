@@ -9,7 +9,7 @@ export const DEFAULT_ATLAS_BASE = (
   process.env.POLYORDER_ATLAS_BASE || DEFAULT_API_BASE
 ).trim();
 
-export const CT1_SPEC_MARKDOWN = `# PAI · CT1 Polymer Architecture Notation
+export const CT1_SPEC_MARKDOWN = `# PolymerArchitectureIdentify.jl (PAI) · CT1 Polymer Architecture Notation
 
 CT1 encodes connected, acyclic single-chain A/B block copolymer architectures (including recursively branched trees) into canonical, human-readable strings:
 
