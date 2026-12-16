@@ -256,3 +256,41 @@ end
     @test_throws ArgumentError identify(Dict("nodes" => [1, 2, 3], "edges" => "1,2,A"))
     @test_throws ArgumentError identify(Dict("id" => "nothing-here"))
 end
+
+@testset "Reproduce the architecture atlas" begin
+    rows = enumerate_atlas()
+    @test length(rows) == length(unique(r.code for r in rows)) == 11499
+    @test length(unique(r.skeleton for r in rows)) == 434
+    @test [count(r -> r.M == m, rows) for m in 2:10] == [1,2,6,18,56,186,634,2272,8324]
+    labels = (:linear,:star,:branch,:comb,:dendrimer,:unassigned)
+    @test [count(r -> r.category == c, rows) for c in labels] == [9,548,3946,2172,312,4512]
+    @test enumerate_atlas(3) == filter(r -> r.M == 3, rows)
+    @test_throws ArgumentError enumerate_atlas(11)
+    @test all(rows) do row
+        nodes, edges = decode(row.code)
+        length(edges) == row.M && topology_class(edges) == row.category &&
+            ct1(length(nodes), edges; colored=false) == row.skeleton
+    end
+end
+
+@testset "Graph and polymer exports" begin
+    edges = Edge[(1,2,'B'),(2,3,'A')]
+    g = gnn_tensors(edges; fractions=[0.3,0.7])
+    @test vec(g.x) == [1,2,1]
+    @test g.edge_index == [0 1 1 2; 1 2 0 1]
+    @test g.edge_attr == Float32[0 1 .3; 1 0 .7; 0 1 .3; 1 0 .7]
+    @test gnn_tensors(edges; index_base=1).edge_index == g.edge_index .+ 1
+    @test_throws ArgumentError gnn_tensors(edges; fractions=[0.4,0.3])
+    @test_throws ArgumentError gnn_tensors(edges; index_base=2)
+    @test_throws ArgumentError polyorder_config(edges; chiN=Inf)
+    @test_throws ArgumentError polyorder_config(decode("XX")[2]; chiN=20)
+    mktempdir() do dir
+        for code in ("AB","(2A.B)","(2A)B(2A)")
+            path = write_polyorder(joinpath(dir,"system.json"), decode(code)[2]; chiN=12)
+            data = PAI.MiniJSON.parse_json(read(path,String))
+            blocks = only(data["components"])["blocks"]
+            @test ct1(from_blocks(blocks)...) == code
+            @test sum(b["length"] for b in blocks) ≈ 1
+        end
+    end
+end

@@ -121,6 +121,58 @@ In the last example, the main chain passes through three junctions. Its two conn
 
 PAI defines the CT1 grammar, the choice among spines with the most junctions, the recursive side-arm notation, and the global A/B exchange convention.
 
+## Architecture atlas and graph exports
+
+~~~julia
+using PolymerArchitectureIdentify
+rows = enumerate_atlas()                 # also accepts 5 or 3:6
+@assert length(rows) == 11499
+@assert length(unique(r.skeleton for r in rows)) == 434
+nodes, edges = decode("(2A.B)")
+@assert topology_class(edges) == :star
+g = gnn_tensors(edges; fractions=[0.2, 0.3, 0.5])
+system = polyorder_config(edges; chiN=20.0, fractions=[0.2, 0.3, 0.5])
+write_polyorder("system.json", edges; chiN=20.0, fractions=[0.2, 0.3, 0.5])
+~~~
+
+Run `julia --project=. examples/atlas.jl > atlas.tsv` for the catalog.
+Codes omit the legacy `CT1-` prefix. The generator adds one leaf at a time,
+deduplicating by uncolored CT1 at each size. Every tree has a leaf, so this
+covers all unrooted tree shapes. Colorings require both A and B and a species
+change at each degree-two vertex. Isomorphic colorings and global A/B swaps
+share a code. These restrictions apply to enumeration only.
+
+| Blocks | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Skeletons | 1 | 2 | 3 | 6 | 11 | 23 | 47 | 106 | 235 |
+| Colored | 1 | 2 | 6 | 18 | 56 | 186 | 634 | 2272 | 8324 |
+
+Classification suppresses degree-two sites temporarily. Zero, one and two
+junctions give `:linear`, `:star` and `:branch`. A path of at least three
+trivalent junctions gives `:comb`. The atlas recognizes `:dendrimer` by
+uniform degree within each shell of a single center or by the pruned radial
+criteria in [Atlas.jl](src/Atlas.jl). Other shapes retain `:unassigned`
+(4,512 colored entries). These are atlas conventions.
+
+Both exporters accept `Vector{Edge}` with consecutive one-based site IDs
+and A/B labels. Fractions default to equal block lengths and follow input
+edge order. Decoding gives a representative and cannot recover original
+species orientation, site IDs or fractions. Use original edges when these matter.
+
+* `gnn_tensors` returns Julia arrays. `x` is the Float32 node degree column,
+  `edge_index` is a 2 by 2M Int64 matrix (zero-based by default, use
+  `index_base=1` for Julia indexing), and `edge_attr` is a 2M by 3 Float32
+  matrix with A indicator, B indicator and fraction. Reverse edges follow
+  the M input edges in the same order.
+* `polyorder_config` returns a single-component A/B system dictionary.
+  `write_polyorder` writes JSON for Polyorder's Polymer.jl dependency.
+  With Polymer.jl 0.9.1, run
+  `using Polymer; Polymer.PolymerSystem(Polymer.load_config("system.json"))`.
+  Defaults use unit segment lengths, component length and volume fraction.
+  Solver, grid and cell settings are separate.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for support and development.
+
 ## Verification
 
 ```sh
@@ -131,4 +183,4 @@ node web/test-run-lookup.mjs
 node mcp/test-mcp.mjs
 ```
 
-The Julia encoder was cross-checked on 11,499 A/B trees with 2–10 blocks covering 434 uncolored skeletons, reproducing every colored and uncolored CT1 code under vertex relabeling and global A/B exchange. The examples and tests in this repository are self-contained. The atlas corpus is maintained separately.
+The Julia encoder was cross-checked on 11,499 A/B trees with 2–10 blocks covering 434 uncolored skeletons, reproducing every colored and uncolored CT1 code under vertex relabeling and global A/B exchange. The examples and tests in this repository are self-contained. The generator reproduces the catalog without the separate validation corpus.
