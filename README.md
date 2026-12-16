@@ -2,7 +2,7 @@
 
 PAI identifies block-copolymer connectivity from a connection table. It generates a readable **CT1** code for an A/B architecture and an **X-only CT1** code for its uncolored skeleton. Both codes apply to connected, acyclic single-chain architectures, including recursively branched trees.
 
-![Color PAI workflow with a nine-block tree annotated alongside its colored and uncolored CT1 names](docs/workflow.svg)
+![A nine-block polymer, its numbered tree, recursive arm groups along the selected spine, and the corresponding colored and uncolored CT1 identifiers](docs/workflow.svg)
 
 ## Install
 

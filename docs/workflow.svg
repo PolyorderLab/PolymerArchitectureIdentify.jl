@@ -1,112 +1,129 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 567" role="img" aria-labelledby="title desc">
-  <title id="title">PAI: exact CT1 topology identification</title>
-  <desc id="desc">Five identification stages and a nine-block example. Blue edges are A, orange edges are B. The highlighted spine visits three junctions with arm groups (2A), (B(2A)) and (A.B), yielding (2A)A(B(2A))B(A.B).</desc>
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M0 0 L10 5 L0 10 Z" fill="#53647b"/>
-    </marker>
-    <marker id="a-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M0 0 L10 5 L0 10 Z" fill="#1746bc"/>
-    </marker>
-    <marker id="b-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M0 0 L10 5 L0 10 Z" fill="#aa4b00"/>
-    </marker>
-    <marker id="pair-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M0 0 L10 5 L0 10 Z" fill="#6b459d"/>
-    </marker>
-    <style>
-      text{font-family:Arial,sans-serif;fill:#172942}
-      .title{font-size:23px;font-weight:700}.heading{font-size:16px;font-weight:700}
-      .caption{font-size:13px}.code{font:14px monospace}
-      .box{stroke-width:1.3}
-      .line{fill:none;stroke:#53647b;stroke-width:1.65}
-      .a{stroke:#023eff}.b{stroke:#ff7c00}
-      .a-text{fill:#1746bc}.b-text{fill:#aa4b00}.x-text{fill:#51667c}
-      .pair-text{fill:#6b459d}
-      .tag{font-size:14px;font-weight:700}
-      .name-code{font:700 23px monospace}
-    </style>
-  </defs>
-  <rect width="1160" height="567" fill="#fff"/>
-  <text x="22" y="35" class="title">PAI · Exact CT1 topology identification</text>
-  <g class="box">
-    <rect x="22" y="62" width="199" height="181" rx="8" fill="#eef4ff" stroke="#82a5e0"/>
-    <rect x="251" y="62" width="199" height="181" rx="8" fill="#edf8fa" stroke="#6eabb7"/>
-    <rect x="480" y="62" width="199" height="181" rx="8" fill="#eff8ef" stroke="#77a87d"/>
-    <rect x="709" y="62" width="199" height="181" rx="8" fill="#fff4e7" stroke="#d5a463"/>
-    <rect x="938" y="62" width="199" height="181" rx="8" fill="#f4effb" stroke="#a592c6"/>
-    <rect x="22" y="273" width="1115" height="273" rx="8" fill="#f8fbff" stroke="#a8bfdc"/>
-  </g>
-  <g class="line" marker-end="url(#arrow)">
-    <path d="M221 151H248"/><path d="M450 151H477"/><path d="M679 151H706"/><path d="M908 151H935"/>
-    <path d="M1038 243V270"/>
-  </g>
-  <g class="heading">
-    <text x="34" y="89">Block connection table</text><text x="263" y="89">Validate the tree</text>
-    <text x="492" y="89">Select candidate spines</text><text x="721" y="89">Encode side arms</text>
-    <text x="950" y="89">Choose canonical CT1</text>
-    <text x="38" y="300">CT1 naming · nine-block example</text>
-  </g>
-  <g class="line">
-    <path d="M45 117H198 M45 145H198 M45 173H198 M100 114V173 M145 114V173"/>
-    <path d="M292 149H407 M350 149L374 119"/>
-    <path d="M504 148H653" stroke-width="2.8"/>
-    <path d="M527 148L510 121 M572 148L572 169 M620 148L639 122 M620 148L645 173"/>
-    <path d="M752 148H794L825 124 M794 148L825 174"/>
-  </g>
-  <g>
-    <circle cx="292" cy="149" r="4"/><circle cx="350" cy="149" r="4"/><circle cx="407" cy="149" r="4"/><circle cx="374" cy="119" r="4"/>
-    <circle cx="527" cy="148" r="4"/><circle cx="572" cy="148" r="4"/><circle cx="620" cy="148" r="4"/>
-    <circle cx="752" cy="148" r="4"/><circle cx="794" cy="148" r="4"/><circle cx="825" cy="124" r="4"/><circle cx="825" cy="174" r="4"/>
-  </g>
-  <g class="code">
-    <text x="53" y="108">u</text><text x="110" y="108">v</text><text x="154" y="108">type</text>
-    <text x="53" y="136">0</text><text x="110" y="136">1</text><text x="154" y="136" class="a-text">A</text>
-    <text x="53" y="164">1</text><text x="110" y="164">2</text><text x="154" y="164" class="b-text">B</text>
-    <text x="269" y="200">|E| = |V| − 1</text>
-    <text x="765" y="139">B</text><text x="836" y="129">A</text><text x="836" y="177">A</text>
-    <text x="954" y="138">(2A.B)</text><text x="954" y="161">(A.2B)</text>
-    <text x="734" y="205">B(2A)</text>
-  </g>
-  <g class="caption">
-    <text x="34" y="221">One block per row</text>
-    <text x="263" y="222">Connected, no cycles</text>
-    <text x="492" y="205">Most branch points</text><text x="492" y="225">Compare both directions</text>
-    <text x="721" y="225">Nest at branch points</text>
-    <text x="950" y="201">Include global A/B swap</text><text x="950" y="221">Take lexicographic minimum</text>
-  </g>
-  <g class="name-code" text-anchor="middle">
-    <text x="226" y="337" class="a-text">(2A)</text>
-    <text x="388" y="337" class="a-text">A</text>
-    <text x="550" y="337" class="b-text">(B(2A))</text>
-    <text x="716" y="337" class="b-text">B</text>
-    <text x="882" y="337" class="pair-text">(A.B)</text>
-  </g>
-  <g fill="none" stroke-linecap="round">
-    <path d="M226 449H882" stroke="#d8e6fa" stroke-width="17"/>
-    <path class="a" d="M226 449H550 M226 449L168 376 M226 449L284 376 M550 403L511 376 M550 403L589 376 M882 449L824 376" stroke-width="4"/>
-    <path class="b" d="M550 449H882 M550 449V403 M882 449L940 376" stroke-width="4"/>
-  </g>
-  <g fill="none" stroke-width="2">
-    <path d="M226 345V353H199V414 M226 353H253V414 M388 345V447" stroke="#1746bc" marker-end="url(#a-arrow)"/>
-    <path d="M550 345 L613 352 V426 H553 M716 345V447" stroke="#aa4b00" marker-end="url(#b-arrow)"/>
-    <path d="M882 345V353H855V414 M882 353H909V414" stroke="#6b459d" marker-end="url(#pair-arrow)"/>
-  </g>
-  <g fill="#fff" stroke="#33475f" stroke-width="1.6">
-    <circle cx="226" cy="449" r="6"/><circle cx="550" cy="449" r="6"/><circle cx="882" cy="449" r="6"/>
-    <circle cx="550" cy="403" r="5"/>
-    <circle cx="168" cy="376" r="4"/><circle cx="284" cy="376" r="4"/>
-    <circle cx="511" cy="376" r="4"/><circle cx="589" cy="376" r="4"/>
-    <circle cx="824" cy="376" r="4"/><circle cx="940" cy="376" r="4"/>
-  </g>
-  <g stroke-linecap="round" stroke-width="4">
-    <path d="M59 485H78" class="a"/>
-    <path d="M146 485H165" class="b"/>
-    <path d="M239 485H259" stroke="#b2cbed" stroke-width="7"/>
-  </g>
-  <g class="caption">
-    <text x="85" y="490">A block</text><text x="172" y="490">B block</text><text x="269" y="490">Main spine</text>
-    <text x="55" y="522">Uncolored</text>
-    <text x="129" y="522" class="code x-text">(2X)X(X(2X))X(2X)</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="614" viewBox="0 0 1200 614" role="img" aria-labelledby="title desc">
+<title id="title">Canonical identification of a nine-block tree</title>
+<desc id="desc">A curved polymer, its numbered graph, the arm groups along the selected spine, and the corresponding colored and uncolored CT1 keys. Red denotes A, blue B, green a free end and yellow a junction.</desc>
+<defs><marker id="tip" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0L9 4 0 8 2 4Z" fill="#00a651"/></marker></defs>
+<rect width="1200" height="614" fill="white"/>
+<text x="38" y="46" fill="#141414" font-family="Times New Roman,serif" font-size="30" text-anchor="middle">(a)</text>
+<text x="615" y="46" fill="#141414" font-family="Times New Roman,serif" font-size="30" text-anchor="middle">(b)</text>
+<text x="38" y="337" fill="#141414" font-family="Times New Roman,serif" font-size="30" text-anchor="middle">(c)</text>
+<text x="615" y="337" fill="#141414" font-family="Times New Roman,serif" font-size="30" text-anchor="middle">(d)</text>
+<path d="M161 165Q126 140 145 101T116 43 M161 165C134 200 90 183 62 222 M161 165C205 131 240 200 298 163" fill="none" stroke="#ff4447" stroke-width="5.5"/>
+<path d="M298 163C320 135 278 110 301 78 M298 163C330 134 375 195 426 162" fill="none" stroke="#385eff" stroke-width="5.5"/>
+<path d="M301 78C278 47 244 77 214 28 M301 78C335 88 349 38 392 47 M426 162C425 109 482 123 503 70" fill="none" stroke="#ff4447" stroke-width="5.5"/>
+<path d="M426 162C463 184 440 220 525 228" fill="none" stroke="#385eff" stroke-width="5.5"/>
+<text x="208" y="265" fill="#ff4447" font-family="Arial,Helvetica,sans-serif" font-size="29" text-anchor="middle">A</text>
+<path d="M228 255L281 255" fill="none" stroke="#ff4447" stroke-width="6" />
+<text x="320" y="265" fill="#385eff" font-family="Arial,Helvetica,sans-serif" font-size="29" text-anchor="middle">B</text>
+<path d="M340 255L393 255" fill="none" stroke="#385eff" stroke-width="6" />
+<path d="M736 148L736 77" fill="none" stroke="#ff4447" stroke-width="7" />
+<path d="M736 148L736 219" fill="none" stroke="#ff4447" stroke-width="7" />
+<path d="M736 148L900 148" fill="none" stroke="#ff4447" stroke-width="7" />
+<path d="M900 148L900 54" fill="none" stroke="#385eff" stroke-width="7" />
+<path d="M900 54L822 54" fill="none" stroke="#ff4447" stroke-width="7" />
+<path d="M900 54L978 54" fill="none" stroke="#ff4447" stroke-width="7" />
+<path d="M900 148L1064 148" fill="none" stroke="#385eff" stroke-width="7" />
+<path d="M1064 148L1064 77" fill="none" stroke="#ff4447" stroke-width="7" />
+<path d="M1064 148L1064 219" fill="none" stroke="#385eff" stroke-width="7" />
+<circle cx="736" cy="148" r="11" fill="#ffce18" stroke="white" stroke-width="1.6"/>
+<text x="714" y="155" fill="#141414" font-family="Times New Roman,serif" font-size="25" text-anchor="middle">1</text>
+<circle cx="736" cy="77" r="11" fill="#00b456" stroke="white" stroke-width="1.6"/>
+<text x="714" y="84" fill="#141414" font-family="Times New Roman,serif" font-size="25" text-anchor="middle">2</text>
+<circle cx="736" cy="219" r="11" fill="#00b456" stroke="white" stroke-width="1.6"/>
+<text x="714" y="226" fill="#141414" font-family="Times New Roman,serif" font-size="25" text-anchor="middle">3</text>
+<circle cx="900" cy="148" r="11" fill="#ffce18" stroke="white" stroke-width="1.6"/>
+<text x="883" y="176" fill="#141414" font-family="Times New Roman,serif" font-size="25" text-anchor="middle">4</text>
+<circle cx="900" cy="54" r="11" fill="#ffce18" stroke="white" stroke-width="1.6"/>
+<text x="900" y="37" fill="#141414" font-family="Times New Roman,serif" font-size="25" text-anchor="middle">5</text>
+<circle cx="822" cy="54" r="11" fill="#00b456" stroke="white" stroke-width="1.6"/>
+<text x="822" y="37" fill="#141414" font-family="Times New Roman,serif" font-size="25" text-anchor="middle">6</text>
+<circle cx="978" cy="54" r="11" fill="#00b456" stroke="white" stroke-width="1.6"/>
+<text x="978" y="37" fill="#141414" font-family="Times New Roman,serif" font-size="25" text-anchor="middle">7</text>
+<circle cx="1064" cy="148" r="11" fill="#ffce18" stroke="white" stroke-width="1.6"/>
+<text x="1086" y="155" fill="#141414" font-family="Times New Roman,serif" font-size="25" text-anchor="middle">8</text>
+<circle cx="1064" cy="77" r="11" fill="#00b456" stroke="white" stroke-width="1.6"/>
+<text x="1086" y="84" fill="#141414" font-family="Times New Roman,serif" font-size="25" text-anchor="middle">9</text>
+<circle cx="1064" cy="219" r="11" fill="#00b456" stroke="white" stroke-width="1.6"/>
+<text x="1093" y="226" fill="#141414" font-family="Times New Roman,serif" font-size="25" text-anchor="middle">10</text>
+<circle cx="687" cy="257" r="11" fill="#00b456" stroke="white" stroke-width="1.6"/>
+<text x="709" y="265" fill="#141414" font-family="Arial" font-size="24" text-anchor="start">free end</text>
+<circle cx="855" cy="257" r="11" fill="#ffce18" stroke="white" stroke-width="1.6"/>
+<text x="877" y="265" fill="#141414" font-family="Arial" font-size="24" text-anchor="start">junction</text>
+<path d="M1008 257L1054 257" fill="none" stroke="#848484" stroke-width="6" />
+<text x="1077" y="266" fill="#848484" font-family="Arial,Helvetica,sans-serif" font-size="26" text-anchor="middle">X</text>
+<path d="M134 462L134 391" fill="none" stroke="#ff4447" stroke-width="7" />
+<path d="M134 462L134 533" fill="none" stroke="#ff4447" stroke-width="7" />
+<path d="M134 462L298 462" fill="none" stroke="#ff4447" stroke-width="7" />
+<path d="M298 462L298 368" fill="none" stroke="#385eff" stroke-width="7" />
+<path d="M298 368L220 368" fill="none" stroke="#ff4447" stroke-width="7" />
+<path d="M298 368L376 368" fill="none" stroke="#ff4447" stroke-width="7" />
+<path d="M298 462L462 462" fill="none" stroke="#385eff" stroke-width="7" />
+<path d="M462 462L462 391" fill="none" stroke="#ff4447" stroke-width="7" />
+<path d="M462 462L462 533" fill="none" stroke="#385eff" stroke-width="7" />
+<circle cx="134" cy="462" r="11" fill="#ffce18" stroke="white" stroke-width="1.6"/>
+<circle cx="134" cy="391" r="11" fill="#00b456" stroke="white" stroke-width="1.6"/>
+<circle cx="134" cy="533" r="11" fill="#00b456" stroke="white" stroke-width="1.6"/>
+<circle cx="298" cy="462" r="11" fill="#ffce18" stroke="white" stroke-width="1.6"/>
+<circle cx="298" cy="368" r="11" fill="#ffce18" stroke="white" stroke-width="1.6"/>
+<circle cx="220" cy="368" r="11" fill="#00b456" stroke="white" stroke-width="1.6"/>
+<circle cx="376" cy="368" r="11" fill="#00b456" stroke="white" stroke-width="1.6"/>
+<circle cx="462" cy="462" r="11" fill="#ffce18" stroke="white" stroke-width="1.6"/>
+<circle cx="462" cy="391" r="11" fill="#00b456" stroke="white" stroke-width="1.6"/>
+<circle cx="462" cy="533" r="11" fill="#00b456" stroke="white" stroke-width="1.6"/>
+<path d="M112 401L112 447" fill="none" stroke="#00a651" stroke-width="2.3" marker-end="url(#tip)"/>
+<path d="M112 523L112 477" fill="none" stroke="#00a651" stroke-width="2.3" marker-end="url(#tip)"/>
+<path d="M440 401L440 447" fill="none" stroke="#00a651" stroke-width="2.3" marker-end="url(#tip)"/>
+<path d="M440 523L440 477" fill="none" stroke="#00a651" stroke-width="2.3" marker-end="url(#tip)"/>
+<path d="M226 346L283 346" fill="none" stroke="#00a651" stroke-width="2.3" marker-end="url(#tip)"/>
+<path d="M370 346L313 346" fill="none" stroke="#00a651" stroke-width="2.3" marker-end="url(#tip)"/>
+<path d="M276 382L276 448" fill="none" stroke="#00a651" stroke-width="2.3" marker-end="url(#tip)"/>
+<text x="134" y="367" fill="#141414" font-family="Consolas,monospace" font-size="26" text-anchor="middle">(2A)</text>
+<text x="298" y="315" fill="#141414" font-family="Consolas,monospace" font-size="26" text-anchor="middle">(B(2A))</text>
+<text x="462" y="367" fill="#141414" font-family="Consolas,monospace" font-size="26" text-anchor="middle">(A.B)</text>
+<text x="217" y="449" fill="#ff4447" font-family="Arial,Helvetica,sans-serif" font-size="27" text-anchor="middle">A</text>
+<text x="381" y="449" fill="#385eff" font-family="Arial,Helvetica,sans-serif" font-size="27" text-anchor="middle">B</text>
+<path d="M180 500L416 500" fill="none" stroke="#00a651" stroke-width="2.5" marker-end="url(#tip)"/>
+<text x="298" y="533" fill="#008645" font-family="Arial,Helvetica,sans-serif" font-size="23" text-anchor="middle">Spine  1 → 4 → 8</text>
+<text x="298" y="588" fill="#141414" font-family="Consolas,monospace" font-size="27" text-anchor="middle">(2A) A (B(2A)) B (A.B)</text>
+<path d="M647.36 386.0L647.36 349.79" fill="none" stroke="#ff4447" stroke-width="3.5700000000000003" />
+<path d="M647.36 386.0L647.36 422.21" fill="none" stroke="#ff4447" stroke-width="3.5700000000000003" />
+<path d="M647.36 386.0L731.0 386.0" fill="none" stroke="#ff4447" stroke-width="3.5700000000000003" />
+<path d="M731.0 386.0L731.0 338.06" fill="none" stroke="#385eff" stroke-width="3.5700000000000003" />
+<path d="M731.0 338.06L691.22 338.06" fill="none" stroke="#ff4447" stroke-width="3.5700000000000003" />
+<path d="M731.0 338.06L770.78 338.06" fill="none" stroke="#ff4447" stroke-width="3.5700000000000003" />
+<path d="M731.0 386.0L814.64 386.0" fill="none" stroke="#385eff" stroke-width="3.5700000000000003" />
+<path d="M814.64 386.0L814.64 349.79" fill="none" stroke="#ff4447" stroke-width="3.5700000000000003" />
+<path d="M814.64 386.0L814.64 422.21" fill="none" stroke="#385eff" stroke-width="3.5700000000000003" />
+<circle cx="647.36" cy="386.0" r="5.61" fill="#ffce18" stroke="white" stroke-width="1.6"/>
+<circle cx="647.36" cy="349.79" r="5.61" fill="#00b456" stroke="white" stroke-width="1.6"/>
+<circle cx="647.36" cy="422.21" r="5.61" fill="#00b456" stroke="white" stroke-width="1.6"/>
+<circle cx="731.0" cy="386.0" r="5.61" fill="#ffce18" stroke="white" stroke-width="1.6"/>
+<circle cx="731.0" cy="338.06" r="5.61" fill="#ffce18" stroke="white" stroke-width="1.6"/>
+<circle cx="691.22" cy="338.06" r="5.61" fill="#00b456" stroke="white" stroke-width="1.6"/>
+<circle cx="770.78" cy="338.06" r="5.61" fill="#00b456" stroke="white" stroke-width="1.6"/>
+<circle cx="814.64" cy="386.0" r="5.61" fill="#ffce18" stroke="white" stroke-width="1.6"/>
+<circle cx="814.64" cy="349.79" r="5.61" fill="#00b456" stroke="white" stroke-width="1.6"/>
+<circle cx="814.64" cy="422.21" r="5.61" fill="#00b456" stroke="white" stroke-width="1.6"/>
+<text x="1004" y="371" fill="#141414" font-family="Arial,Helvetica,sans-serif" font-size="25" text-anchor="middle">Colored CT1</text>
+<text x="1004" y="411" fill="#141414" font-family="Consolas,monospace" font-size="26" text-anchor="middle">(2A)A(B(2A))B(A.B)</text>
+<path d="M647.36 544.0L647.36 507.79" fill="none" stroke="#848484" stroke-width="3.5700000000000003" />
+<path d="M647.36 544.0L647.36 580.21" fill="none" stroke="#848484" stroke-width="3.5700000000000003" />
+<path d="M647.36 544.0L731.0 544.0" fill="none" stroke="#848484" stroke-width="3.5700000000000003" />
+<path d="M731.0 544.0L731.0 496.06" fill="none" stroke="#848484" stroke-width="3.5700000000000003" />
+<path d="M731.0 496.06L691.22 496.06" fill="none" stroke="#848484" stroke-width="3.5700000000000003" />
+<path d="M731.0 496.06L770.78 496.06" fill="none" stroke="#848484" stroke-width="3.5700000000000003" />
+<path d="M731.0 544.0L814.64 544.0" fill="none" stroke="#848484" stroke-width="3.5700000000000003" />
+<path d="M814.64 544.0L814.64 507.79" fill="none" stroke="#848484" stroke-width="3.5700000000000003" />
+<path d="M814.64 544.0L814.64 580.21" fill="none" stroke="#848484" stroke-width="3.5700000000000003" />
+<circle cx="647.36" cy="544.0" r="5.61" fill="#ffce18" stroke="white" stroke-width="1.6"/>
+<circle cx="647.36" cy="507.79" r="5.61" fill="#00b456" stroke="white" stroke-width="1.6"/>
+<circle cx="647.36" cy="580.21" r="5.61" fill="#00b456" stroke="white" stroke-width="1.6"/>
+<circle cx="731.0" cy="544.0" r="5.61" fill="#ffce18" stroke="white" stroke-width="1.6"/>
+<circle cx="731.0" cy="496.06" r="5.61" fill="#ffce18" stroke="white" stroke-width="1.6"/>
+<circle cx="691.22" cy="496.06" r="5.61" fill="#00b456" stroke="white" stroke-width="1.6"/>
+<circle cx="770.78" cy="496.06" r="5.61" fill="#00b456" stroke="white" stroke-width="1.6"/>
+<circle cx="814.64" cy="544.0" r="5.61" fill="#ffce18" stroke="white" stroke-width="1.6"/>
+<circle cx="814.64" cy="507.79" r="5.61" fill="#00b456" stroke="white" stroke-width="1.6"/>
+<circle cx="814.64" cy="580.21" r="5.61" fill="#00b456" stroke="white" stroke-width="1.6"/>
+<text x="1004" y="529" fill="#141414" font-family="Arial,Helvetica,sans-serif" font-size="25" text-anchor="middle">Skeleton CT1</text>
+<text x="1004" y="569" fill="#141414" font-family="Consolas,monospace" font-size="26" text-anchor="middle">(2X)X(X(2X))X(2X)</text>
 </svg>
