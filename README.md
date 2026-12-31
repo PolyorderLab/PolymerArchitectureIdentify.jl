@@ -65,6 +65,35 @@ decoded_nodes, decoded_edges = decode("AB")
 
 To use `PolymerArchitectureIdentify` from another Julia project or your default Julia environment, install it via `Pkg.add("PolymerArchitectureIdentify")` (or develop a local checkout with `Pkg.develop(path="/path/to/PolymerArchitectureIdentify.jl")`). The Julia API accepts one-based integer endpoints, a vector of explicit endpoint labels with a connection table, or block records via `from_blocks` and `identify`.
 
+### Native Polymer.jl chains
+
+If your environment includes Polymer.jl 0.9.1 or a compatible 0.9 release,
+loading both packages enables a Julia extension. The core API and CLI still
+work without Polymer.jl.
+
+```julia
+import Polymer
+import PolymerArchitectureIdentify as PAI
+
+sys = Polymer.AB_system()
+chain = only(sys.components).molecule
+result = PAI.identify(chain)
+@assert result["topology_code"] == "AB"
+@assert result["skeleton_code"] == "XX"
+@assert PAI.ct1(chain) == "AB"
+@assert PAI.ct1(chain; colored=false) == "XX"
+nodes, edges = PAI.from_blocks(chain.blocks)
+@assert PAI.ct1(nodes, edges) == PAI.ct1(chain)
+```
+
+Pass one `Polymer.BlockCopolymer` at a time. The result has the same keys
+as an unlabeled input record (`id` is `nothing`). The adapter reads species
+from `block.segment.label`. Equal `BranchPoint` labels join blocks and each
+`FreeEnd` is a distinct tip, even if labels coincide. The connection table
+retains block order and endpoint orientation. CT1 ignores block fractions
+and names. Colored identification requires A/B species. The existing
+connected-tree checks and canonical codes are unchanged.
+
 ## Browser tool
 
 The repository includes the browser recognizer under [web/](web/). On the lab site, open **Software → PAI → Online recognition**. Paste one block per row as `u,v,species`, or paste a JSON object with `nodes` and `edges`. The browser calculates the two CT1 codes locally. Its result links open exact matches in the topology atlas.
