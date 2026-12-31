@@ -13,6 +13,10 @@ julia --project=. test/runtests.jl
 npm test
 ~~~
 
+For the optional Polymer.jl adapter, run `julia --project=. -e 'using Pkg; Pkg.test()'`.
+This installs Polymer in the test environment and runs the native chain tests.
+The direct script above also includes those tests when Polymer is available.
+
 The tests are self-contained and require no lab database. For CT1 changes,
 explain the equivalence relation, add regression cases and test both Julia
 and browser implementations. For atlas changes, explain any count differences.

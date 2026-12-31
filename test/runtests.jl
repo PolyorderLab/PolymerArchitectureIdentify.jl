@@ -294,3 +294,8 @@ end
         end
     end
 end
+
+# Pkg.test installs Polymer. Keep the core suite runnable in a bare checkout.
+if Base.find_package("Polymer") !== nothing
+    include("polymer.jl")
+end
