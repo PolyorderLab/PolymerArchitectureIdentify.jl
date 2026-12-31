@@ -1,6 +1,6 @@
 import { identifyWithTrace, parseBlocks } from "../web/ct1.mjs";
 
-export const PAI_VERSION = "0.1.0";
+export const PAI_VERSION = "0.1.1";
 export const MAX_BLOCKS = 128;
 export const MAX_BATCH_ITEMS = 200;
 

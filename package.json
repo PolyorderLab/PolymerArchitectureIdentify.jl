@@ -1,6 +1,6 @@
 {
   "name": "@polyorderlab/pai-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "description": "Zero-dependency MCP server and CT1 JavaScript engine for PAI (Polymer Architecture Identify).",
   "type": "module",

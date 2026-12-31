@@ -1,7 +1,7 @@
 name = "PolymerArchitectureIdentify"
 uuid = "37cbb156-58d5-44e0-a699-6517609efd40"
 authors = ["PolyorderLab"]
-version = "0.1.0"
+version = "0.1.1"
 
 [weakdeps]
 Polymer = "3c6f16a5-7773-4db2-b4fd-b1ef4c83c671"
